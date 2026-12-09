@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clique para visualizar este projeto."/>
+<title>Seletor de LLM local</title>
+<style>
+:root{--face:#ece9d8;--ln:#7f9db9;--ok:#2f8f2f;--slow:#c77700;--no:#7a7a7a;--sel:#316ac5;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.45 Tahoma,"Segoe UI",Verdana,sans-serif;color:#000;font-variant-numeric:tabular-nums;overflow-x:hidden}
+button,select,input{font:inherit}
+a{color:#0033cc}
+#desk{max-width:1320px;margin:0 auto;padding:14px 14px 56px}
+#grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media(max-width:900px){#grid{grid-template-columns:1fr}}
+.win{background:var(--face);border:3px solid #0a4fdb;border-top:0;border-radius:8px 8px 0 0;box-shadow:2px 3px 0 rgba(0,0,40,.3);position:relative;min-width:0}
+.win.hide{display:none!important}
+.tb{display:flex;align-items:center;gap:5px;padding:4px 4px 4px 7px;margin:0 -3px;border-radius:8px 8px 0 0;color:#fff;font-weight:700;text-shadow:1px 1px #0a246a;background:linear-gradient(#3d95ff 0,#0a5be6 14%,#0054e3 50%,#0a5be6 88%,#0a3fc4 100%);cursor:move;user-select:none;touch-action:none}
+.ico{width:15px;height:15px;border-radius:3px;background:linear-gradient(135deg,#7fd1ff,#fff 40%,#5ab34a);border:1px solid #fff;flex:none}
+.tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{width:22px;height:22px;border:1px solid #fff;border-radius:4px;background:linear-gradient(#5b9bff,#2a5fe0);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}
+.tbtn:hover{filter:brightness(1.12)}
+.tbtn.x{background:linear-gradient(#e9846a,#c8401f)}
+.g-min{width:8px;height:3px;background:#fff;margin-top:8px}
+.g-max{width:9px;height:9px;border:1px solid #fff;border-top-width:3px}
+.g-x{font:700 14px/1 Tahoma,sans-serif;color:#fff}
+.wb{padding:10px}
+.win.maxed{position:fixed;inset:0 0 34px 0;z-index:900;margin:0;border-radius:0;overflow:auto;transform:none!important}
+.win.float{position:fixed;top:56px;left:max(8px,calc(50% - 370px));width:min(740px,calc(100vw - 16px));max-height:78vh;display:flex;flex-direction:column}
+.win.float .wb{overflow:auto}
+fieldset{border:1px solid #d0d0bf;border-radius:3px;margin:0 0 10px;padding:8px 10px 10px;background:rgba(255,255,255,.35)}
+legend{color:#0046d5;padding:0 4px}
+label{display:block;margin:8px 0 3px}
+label:first-of-type{margin-top:0}
+label b{font-weight:400;float:right;color:#0046d5}
+select,input[type=number]{width:100%;padding:3px 4px;border:1px solid var(--ln);border-radius:0;background:#fff;color:#000}
+.row{display:flex;gap:8px}.row>*{flex:1}
+small,.note{color:#444;font-size:12px}
+.hide{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#fff;border:1px solid #8a8a7a;border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:#fff;border:1px solid #8a8a7a;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:20px;margin-top:-9px;border:1px solid #003c74;border-radius:2px;background:linear-gradient(90deg,#fff,#d8e4f8 60%,#b5c9ee)}
+input[type=range]::-moz-range-thumb{width:9px;height:18px;border:1px solid #003c74;border-radius:2px;background:linear-gradient(90deg,#fff,#b5c9ee)}
+:focus-visible{outline:1px dotted #000;outline-offset:1px}
+.btn,.tab{border:1px solid #003c74;border-radius:3px;background:linear-gradient(#fff,#ecebe5 85%,#d6d0c5);padding:3px 14px;cursor:pointer;color:#000}
+.btn:hover{box-shadow:inset 0 0 0 2px #f8b330}
+.btn:active{background:#d6d0c5}
+.balloon{background:#ffffe1;border:1px solid #000;border-radius:6px;padding:10px 12px}
+.balloon strong{font-size:15px}
+.lev{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}
+.lev div{background:#fff;border:1px solid var(--ln);padding:6px 8px;font-size:12px}
+.lev b{display:block;color:#0046d5}
+.sunk{background:#fff;border:2px inset #d4d0c8;overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.dot{cursor:pointer}
+.dot:focus{outline:none}.dot:focus circle{stroke:#000;stroke-width:2}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+th{background:linear-gradient(#fff,#ece9d8);text-align:left;font-weight:400;padding:4px 8px;border:1px solid #d6d2c2;white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid #f0efe6;vertical-align:middle}
+.n{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#e8f0fb}
+tr.sel td{background:var(--sel);color:#fff}
+tr.sel a{color:#fff}
+.tag{display:inline-block;padding:0 7px;border-radius:3px;font-size:12px;color:#fff;white-space:nowrap}
+.t-ok{background:var(--ok)}.t-slow{background:var(--slow)}.t-no{background:var(--no)}.t-leg{background:#6b3fa0}
+.xp{height:14px;border:1px solid #686868;border-radius:3px;background:#fff;padding:2px;position:relative;min-width:80px}
+.xp i{display:block;height:100%;background:repeating-linear-gradient(90deg,#2fd02b 0 6px,transparent 6px 8px);position:relative;z-index:1}
+.xp u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#0a246a;z-index:2}
+.tabs{display:flex;gap:2px;margin-bottom:-1px;position:relative;z-index:1}
+.tab{border-radius:3px 3px 0 0;border-color:#919b9c;background:linear-gradient(#fff,#ece9d8);padding:4px 14px}
+.tab[aria-selected=true]{border-bottom-color:#fcfcfe;background:#fcfcfe;font-weight:700;border-top:2px solid #f8b330}
+.pane{border:1px solid #919b9c;background:#fcfcfe;padding:10px}
+.sb{margin-top:8px;border:1px solid #a8a595;border-top-color:#fff;padding:2px 8px;font-size:12px;background:var(--face)}
+.leg{font-size:12px;margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 12px}
+.leg i:first-child{margin-left:0}
+ol.refs{margin:0;padding-left:26px}
+ol.refs li{margin:0 0 8px;padding:3px 5px}
+ol.refs li.flash{background:#ffe680}
+.mut{color:#444}
+#bar{position:fixed;left:0;right:0;bottom:0;height:34px;z-index:1000;display:flex;align-items:stretch;background:linear-gradient(#3f8cf3 0,#245edb 12%,#245edb 88%,#1941a5 100%);border-top:1px solid #0c3fb8}
+#start{border:0;border-radius:0 10px 10px 0;padding:0 22px 0 14px;font:italic 700 18px Tahoma,sans-serif;color:#fff;text-shadow:1px 1px 2px #1a4a12;background:linear-gradient(#5cc254,#3a9a32 50%,#2e8a28);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#start:hover{filter:brightness(1.1)}
+#tasks{flex:1;display:flex;gap:3px;padding:3px 6px;overflow-x:auto;min-width:0}
+.task{min-width:120px;max-width:180px;border:1px solid #0c3fb8;border-radius:3px;background:linear-gradient(#5b9bff,#3a78e8);color:#fff;text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.task.on{background:linear-gradient(#1e47b8,#2f63d6);box-shadow:inset 1px 1px 3px rgba(0,0,0,.5)}
+#tray{display:flex;align-items:center;padding:0 12px;color:#fff;font-size:12px;background:linear-gradient(#0f9bf0,#1089e8 50%,#0a6fd0);border-left:1px solid #0a3fa8}
+#menu{position:fixed;left:0;bottom:34px;width:300px;z-index:1001;border:1px solid #0a3fa8;border-radius:8px 8px 0 0;overflow:hidden;box-shadow:3px -2px 10px rgba(0,0,0,.5);background:#fff}
+#menu h3{margin:0;padding:10px 12px;color:#fff;font-size:15px;background:linear-gradient(#2a6ee8,#0a4fdb)}
+#menu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:7px 14px;cursor:pointer}
+#menu button:hover{background:var(--sel);color:#fff}
+#menu hr{border:0;border-top:1px solid #d6d2c2;margin:2px 8px}
+@media(max-width:900px){.tb{cursor:default}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+#bg{position:fixed;inset:0;z-index:-1;transform:translateZ(0);background:radial-gradient(150% 75% at 22% 118%,#6cc23c 0,#47a026 46%,transparent 46.3%),radial-gradient(120% 60% at 95% 120%,#3d9020 0,#2f7d18 50%,transparent 50.3%),linear-gradient(#1c5fd4,#5f9fee 45%,#cde6fb 72%)}
+.win.drag{box-shadow:none;will-change:transform}.win.drag .wb{pointer-events:none}
+.f{margin-top:8px}.f:first-child{margin-top:0}.f label{margin:0 0 3px}
+#chips{display:flex;flex-wrap:wrap;gap:4px}#chips .btn{padding:2px 8px;font-size:12px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border:1px solid transparent;cursor:pointer;margin:0}
+.opt b{float:none;font-weight:700;color:#000}.opt:hover{background:#e8f0fb}.opt input{margin-top:3px}.opt.on{background:#fff;border-color:var(--ln)}
+.step{display:flex;gap:8px;align-items:center;font-weight:700;color:#0046d5;margin:0 0 4px}
+.step i{font-style:normal;display:inline-flex;width:20px;height:20px;border-radius:50%;background:linear-gradient(#5b9bff,#1e47b8);color:#fff;align-items:center;justify-content:center;font-size:12px}
+.diag{margin:8px 0 0;padding:6px 8px;border-left:4px solid #0046d5;background:#fff}
+.balloon .btn{margin-top:6px}
+.calc{line-height:1.8}.calc b{color:#0046d5}
+#tip{position:fixed;z-index:1100;pointer-events:none;background:#ffffe1;border:1px solid #000;padding:3px 7px;font-size:12px;max-width:260px}
+#chart svg{cursor:crosshair}
+@media(max-width:1100px){#grid{grid-template-columns:1fr}.col{order:1}#w-cfg{order:2}}
+@media(max-width:700px){#desk{padding:8px 6px 52px}.wb{padding:8px}th,td{padding:4px 5px;font-size:12px}.hm{display:none}.task{min-width:84px}#tray{display:none}#menu{width:100%}.win.float{left:4px;width:calc(100vw - 8px);top:8px}.balloon strong{font-size:14px}}
+@media(pointer:coarse){.tbtn{width:30px;height:30px}.btn,.tab{padding:7px 14px}input[type=range]{height:34px}.opt{padding:9px 6px}#chips .btn{padding:6px 10px}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="desk">
+<div id="grid">
+<section class="win" id="w-cfg" data-t="Configuração do hardware"><div class="wb">
+<fieldset><legend>Atalhos</legend><div id="chips"></div></fieldset>
+<fieldset><legend>Hardware</legend>
+<div class="f" data-h="A VRAM define o tamanho do modelo que cabe. A banda de memória define a velocidade."><label for="gpu">Placa de vídeo</label><select id="gpu"></select>
+<div id="custom" class="row hide" style="margin-top:6px"><div><small>VRAM (GB)</small><input type="number" id="cv" value="16" min="1"></div><div><small>Banda (GB/s)</small><input type="number" id="cb" value="400" min="10"></div></div>
+<p class="note" id="src" style="margin:6px 0 0"></p></div>
+<div class="f" id="cntw" data-h="Várias placas somam VRAM, mas a velocidade continua a de uma placa só."><label for="cnt">Quantidade de placas <b id="cntv"></b></label><input type="range" id="cnt" min="1" max="4" value="1"></div>
+<div class="f" data-h="A RAM serve de reserva quando o modelo não cabe na VRAM, mas é bem mais lenta."><label for="ram">Memória RAM <b id="ramv"></b></label><input type="range" id="ram" min="0" max="256" step="8" value="32"></div>
+<div class="f" data-h="Banda da RAM do sistema. DDR5 em dois canais chega perto de 80 GB/s."><label for="rbw">Banda da RAM</label>
+<select id="rbw"><option value="25">DDR4 canal único, ~25 GB/s</option><option value="45">DDR4 dois canais, ~45 GB/s</option><option value="80">DDR5 dois canais, ~80 GB/s</option><option value="200">Servidor, vários canais, ~200 GB/s</option></select></div>
+<div class="f" data-h="Placas antigas são baratas, mas têm suporte limitado nas versões recentes de CUDA e ROCm."><label><input type="checkbox" id="old"> Incluir placas antigas nas recomendações</label></div>
+</fieldset>
+<fieldset><legend>Objetivo e modelo</legend>
+<div class="f" data-h="Velocidade mínima aceitável. De 20 a 30 tok/s já é fluido para leitura."><label for="tgt">Meta de velocidade <b id="tgtv"></b></label><input type="range" id="tgt" min="5" max="200" step="5" value="50"></div>
+<div class="f" data-h="Menos bits por peso reduz memória e acelera, com pequena perda de qualidade."><label for="q">Quantização</label><select id="q"></select><p class="note" id="qn" style="margin:4px 0 0"></p></div>
+<div class="f" data-h="Contexto maior consome VRAM extra para o cache de atenção."><label for="ctx">Contexto <b id="ctxv"></b></label><input type="range" id="ctx" min="2" max="128" step="2" value="8"></div>
+<div class="f" data-h="Fração da banda de memória que o software realmente aproveita, em geral de 60% a 80%."><label for="eff">Eficiência do software <b id="effv"></b></label><input type="range" id="eff" min="40" max="90" step="5" value="70"></div>
+</fieldset>
+<button class="btn" id="reset">Restaurar padrões</button>
+<div class="sb" id="hint">Passe o mouse ou foque em um controle para ver a explicação.</div>
+</div></section>
+
+<div class="col">
+<section class="win" id="w-asst" data-t="Assistente de decisão"><div class="wb">
+<div class="step"><i>1</i>O que você vai fazer com o modelo?</div>
+<div id="usos"></div>
+<div class="step" style="margin-top:10px"><i>2</i>Qual é a sua situação?</div>
+<label class="opt"><input type="radio" name="sit" value="have" checked><span>Já tenho o hardware (ajuste na janela de configuração)</span></label>
+<label class="opt"><input type="radio" name="sit" value="buy"><span>Vou comprar uma placa</span></label>
+<div id="budw" class="hide f"><label for="bud">Orçamento para a placa <b id="budv"></b></label><input type="range" id="bud" min="100" max="6000" step="50" value="800"></div>
+<div class="step" style="margin-top:10px"><i>3</i>Recomendação</div>
+<div id="best" aria-live="polite"></div>
+</div></section>
+<section class="win" id="w-tier" data-t="Degraus de orçamento"><div class="wb">
+<p class="note" style="margin:0 0 6px">Para a meta, a quantização e o contexto atuais: o maior modelo que cada orçamento compra, só com VRAM. Preços são estimativas do autor, sem data de coleta.</p>
+<div class="sunk"><table id="tier"></table></div>
+</div></section>
+<section class="win" id="w-chart" data-t="Tamanho do modelo contra velocidade"><div class="wb">
+<p class="note" style="margin:0 0 6px">Clique em um ponto para analisar o modelo. Clique no fundo do gráfico para definir a meta.</p>
+<div class="sunk" id="chart"></div>
+<div class="leg"><i style="background:var(--ok)"></i>atinge a meta<i style="background:var(--slow)"></i>cabe, abaixo da meta<span class="mut"> | linha vertical: meta | modelos que não cabem não aparecem</span></div>
+</div></section>
+<section class="win" id="w-tbl" data-t="Modelos nesta configuração"><div class="wb">
+<label class="chk" style="display:flex;gap:6px;align-items:center;margin:0 0 6px"><input type="checkbox" id="only"> Mostrar só os que atingem a meta</label>
+<div class="sunk"><table id="tbl"></table></div>
+<div class="sb" id="miss"></div>
+</div></section>
+<section class="win" id="w-det" data-t="Detalhe do modelo"><div class="wb">
+<p style="margin:0 0 8px"><b id="dt"></b><br><span class="note" id="dsrc"></span></p>
+<div class="tabs" role="tablist"><button class="tab" role="tab" id="tb1" aria-selected="true">Quantização</button><button class="tab" role="tab" id="tb2" aria-selected="false">Placas que rodam</button><button class="tab" role="tab" id="tb3" aria-selected="false">Como foi calculado</button></div>
+<div class="pane" id="p1"><div class="sunk"><table id="qt"></table></div></div>
+<div class="pane hide" id="p2"><div class="sunk"><table id="gt"></table></div>
+<p class="note" style="margin:8px 0 0">Considera só VRAM, sem offload para RAM. Preços em dólar são estimativas do autor, sem data de coleta: confira no mercado. No Brasil, importação e impostos elevam o total.</p></div>
+<div class="pane hide" id="p3"><div class="calc" id="ct"></div></div>
+</div></section>
+</div>
+</div>
+<section class="win float hide" id="w-ref" data-t="Referências e método"><div class="wb">
+<fieldset><legend>Como a velocidade é estimada</legend>
+<p style="margin:0 0 6px">tokens/s = banda x eficiência / bytes lidos por token. Em modelos MoE só os parâmetros ativos são lidos, e um fator de 0,5 desconta o custo de roteamento dos especialistas, calibrado com uma única estimativa secundária da RTX 3090 [16]. Offload na RAM soma o tempo de ler cada parte na sua banda. Em várias placas a VRAM soma, mas a velocidade fica a de uma placa.</p>
+<p style="margin:0">O cache de contexto assume FP16. Para o Qwen3 30B-A3B vale 2 x 48 x 4 x 128 x 2 bytes = 98.304 bytes por token, ou 0,098 GB por 1000 tokens [14]. Nos demais modelos o cache é estimativa. Não há medições primárias de tokens/s nesta lista, então espere variação de cerca de 30% ou mais.</p>
+</fieldset>
+<fieldset><legend>Fontes</legend><ol class="refs" id="refs"></ol></fieldset>
+</div></section>
+</div>
+
+<div id="menu" class="hide"><h3>Seletor de LLM local</h3><div id="mi"></div><hr><button id="mrs">Restaurar janelas</button></div>
+<div id="bar"><button id="start" aria-haspopup="true">iniciar</button><div id="tasks"></div><div id="tray"><span id="clk"></span></div></div>
+
+<div id="tip" class="hide"></div>
+<script>
+const REFS=[
+[1,"NVIDIA, arquitetura GeForce Blackwell (PDF)","https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf","P","VRAM e banda da RTX 3090 e da RTX 4090"],
+[2,"NVIDIA, GeForce RTX 5090","https://www.nvidia.com/pt-br/geforce/graphics-cards/50-series/rtx-5090/","P","VRAM e banda da RTX 5090"],
+[3,"Tom's Hardware, RTX 5090","https://www.tomshardware.com/tag/rtx-5090","S","Arquitetura da RTX 5090"],
+[4,"ZINC, referência de GPUs NVIDIA","https://zolotukhin.ai/zinc/docs/nvidia-gpu-reference/","S","RTX 3080, RTX 4060 Ti e RTX 5060 Ti"],
+[5,"Notebookcheck, RTX 3060 contra RTX 4070 e RTX 3080","https://www.notebookcheck.net/NVIDIA-GeForce-RTX-3060-vs-NVIDIA-GeForce-RTX-4070-vs-NVIDIA-GeForce-RTX-3080_10960_11582_10487.247598.0.html","S","RTX 3060 e RTX 4070"],
+[6,"Bizon, RTX A6000 contra A100, RTX 4090 e RTX 6000 Ada","https://bizon-tech.com/gpu-benchmarks/NVIDIA-RTX-A6000-vs-NVIDIA-A100-80-GB-%28PCIe%29-vs-NVIDIA-RTX-4090-vs-NVIDIA-RTX-6000-Ada/585vs624vs637vs640","S","RTX A6000 e A100 (banda da variante SXM)"],
+[7,"Bizon, A100 contra H100 e RTX 6000 Ada","https://bizon-tech.com/gpu-benchmarks/NVIDIA-A100-80-GB-%28PCIe%29-vs-NVIDIA-H100-%28PCIe%29-vs-NVIDIA-RTX-6000-Ada/624vs632vs640","S","RTX 6000 Ada"],
+[8,"VRAMfirst, guia de várias GPUs","https://vramfirst.com/guides/multi-gpu","S","H100 SXM e VRAM em várias placas"],
+[9,"AMD, Instinct MI50 32 GB","https://www.amd.com/pt/support/downloads/drivers.html/accelerators/instinct/instinct-mi-series/instinct-mi50-32gb.html","P","VRAM e banda da MI50"],
+[10,"ROCm, especificações de arquitetura de GPU","https://rocm.docs.amd.com/en/docs-7.0.0/reference/gpu-arch-specs.html","P","Arquitetura GCN 5.1 (gfx906) da MI50"],
+[11,"ROCm, requisitos de sistema","https://rocm.docs.amd.com/projects/install-on-linux/en/docs-7.0.1/reference/system-requirements.html","P","MI50 sem suporte oficial no ROCm atual"],
+[12,"GPUCompat, suporte do llama.cpp","https://gpucompat.com/library-support/llama-cpp/","S","ROCm 6.3.3 como limite para a MI50 e Vulkan como alternativa"],
+[13,"NeedForVRAM, will it run","https://needforvram.com/will-it-run/","S","llama.cpp com CUDA compila a partir da compute capability 5.0"],
+[14,"Hugging Face, Qwen3-30B-A3B config.json","https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/main/config.json","P","48 camadas, 4 cabeças KV, dimensão 128, sem janela deslizante"],
+[15,"RunAIHome, perda de qualidade por quantização","https://runaihome.com/blog/quantization-q4-q5-q6-q8-quality-loss-2026/","S","Aumento de perplexidade no Llama 3.1 8B, valor não universal"],
+[16,"CanRunLLM, tokens por segundo","https://canrunllm.com/guides/tokens-per-second","S","Estimativa de 153,9 tok/s na RTX 3090 com Qwen3 30B-A3B em Q4_K_M"],
+[17,"NVIDIA, compute capabilities","https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html","P","Compute capability por arquitetura"],
+[18,"NVIDIA, matriz de suporte de frameworks","https://docs.nvidia.com/deeplearning/frameworks/support-matrix/index.html","P","Versões de CUDA e frameworks suportadas"]
+];
+const OLD="Suporte reduzido nas versões recentes de CUDA e dos frameworks, consulte [13][17][18].";
+const GPUS=[
+{n:"RTX 3060 12 GB",v:12,b:360,p:225,a:"Ampere",s:"[5]"},
+{n:"RTX 4070 12 GB",v:12,b:504,p:550,a:"Ada",s:"[5]"},
+{n:"RTX 3080 10 GB",v:10,b:760,p:400,a:"Ampere",s:"[4]"},
+{n:"RTX 4060 Ti 16 GB",v:16,b:288,p:425,a:"Ada",s:"[4]"},
+{n:"RTX 5060 Ti 16 GB",v:16,b:448,p:465,a:"Blackwell",s:"[4]"},
+{n:"RTX 3090 24 GB",v:24,b:936,p:750,a:"Ampere",s:"[1]"},
+{n:"RTX 4090 24 GB",v:24,b:1008,p:1800,a:"Ada",s:"[1]"},
+{n:"RX 7900 XTX 24 GB",v:24,b:960,p:800,a:"RDNA 3",s:""},
+{n:"RTX 5090 32 GB",v:32,b:1792,p:2500,a:"Blackwell",s:"[2][3]"},
+{n:"Radeon MI50 32 GB",v:32,b:1024,p:225,a:"GCN 5.1",s:"[9][10]",l:"O ROCm atual não suporta a MI50 oficialmente. O backend ROCm do llama.cpp fica limitado à versão 6.3.3 ou anterior, e o Vulkan é a alternativa [11][12]."},
+{n:"Tesla V100 32 GB",v:32,b:900,p:550,a:"Volta",s:"",l:OLD},
+{n:"Tesla P40 24 GB",v:24,b:346,p:200,a:"Pascal",s:"",l:OLD},
+{n:"Tesla M40 24 GB",v:24,b:288,p:100,a:"Maxwell",s:"",l:OLD},
+{n:"Tesla K80 24 GB (2x12)",v:24,b:240,p:60,a:"Kepler",s:"",l:OLD},
+{n:"RTX A6000 48 GB",v:48,b:768,p:3750,a:"Ampere",s:"[6]"},
+{n:"RTX 6000 Ada 48 GB",v:48,b:960,p:6500,a:"Ada",s:"[7]"},
+{n:"A100 80 GB SXM",v:80,b:2039,p:11000,a:"Ampere",s:"[6]"},
+{n:"H100 80 GB SXM",v:80,b:3350,p:25000,a:"Hopper",s:"[8]"}
+];
+const MODELS=[
+{n:"Llama 3.2 3B",t:3.2,a:3.2,kv:.115},{n:"Qwen3 4B",t:4,a:4,kv:.147},{n:"Llama 3.1 8B",t:8,a:8,kv:.131},
+{n:"Qwen3 8B",t:8.2,a:8.2,kv:.147},{n:"Qwen3 14B",t:14.8,a:14.8,kv:.164},{n:"Phi-4 14B",t:14.7,a:14.7,kv:.2},
+{n:"gpt-oss 20B (MoE)",t:21,a:3.6,kv:.05},{n:"Qwen3 30B-A3B (MoE)",t:30.5,a:3.3,kv:.098,r:"[14]"},
+{n:"Qwen3 32B",t:32.8,a:32.8,kv:.262},{n:"Mixtral 8x7B (MoE)",t:46.7,a:12.9,kv:.131},
+{n:"Llama 3.3 70B",t:70.6,a:70.6,kv:.328},{n:"gpt-oss 120B (MoE)",t:117,a:5.1,kv:.074},
+{n:"Qwen3 235B-A22B (MoE)",t:235,a:22,kv:.19}
+];
+const QS=[
+{n:"Q4_K_M",b:4.85,d:"Perda pequena, padrão para uso local. Perplexidade +0,0535 no Llama 3.1 8B [15]."},
+{n:"Q5_K_M",b:5.7,d:"Perplexidade +0,0142 no Llama 3.1 8B [15]."},
+{n:"Q6_K",b:6.6,d:"Perplexidade +0,0044 no Llama 3.1 8B [15]."},
+{n:"Q8_0",b:8.5,d:"Perplexidade +0,0004 no Llama 3.1 8B [15], o dobro do Q4 em memória."},
+{n:"FP16",b:16,d:"Sem perda, exige muita memória."}
+];
+const MOE=.5,$=id=>document.getElementById(id),WS={},TT={};
+const mq=matchMedia("(max-width:900px)");
+const lk=t=>(t||"").replace(/\[(\d+)\]/g,'<a href="#" data-ref="$1">[$1]</a>');
+const set=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const f1=x=>x>=100?Math.round(x):x.toFixed(1).replace(/\.0$/,"");
+const money=n=>Math.round(n).toLocaleString("pt-BR");
+const MODE={gpu:"na VRAM",ram:"offload na RAM",cpu:"na RAM",no:"não cabe"};
+const LAB={ok:"atinge a meta",slow:"abaixo da meta",no:"não cabe"};
+const USOS=[
+{k:"chat",n:"Conversa e perguntas rápidas",t:30,c:8,d:"Velocidade de resposta pesa mais que o tamanho do modelo."},
+{k:"code",n:"Programação com agente",t:40,c:32,d:"Contexto grande e boa velocidade, o cache consome VRAM."},
+{k:"rag",n:"Documentos longos e busca (RAG)",t:20,c:64,d:"Contexto muito longo, velocidade menor é aceitável."},
+{k:"qual",n:"Máxima qualidade, sem pressa",t:10,c:8,d:"Quanto maior o modelo, melhor a resposta, mesmo lento."}];
+const PRE=[["Notebook sem GPU","cpu",16,45],["RTX 3060","RTX 3060",32,45],["RTX 3090","RTX 3090",64,80],["RTX 5090","RTX 5090",64,80],["Servidor só RAM","cpu",128,200]];
+const IDS={g:"gpu",c:"cnt",r:"ram",rb:"rbw",t:"tgt",q:"q",x:"ctx",e:"eff",b:"bud",cv:"cv",cb:"cb"},CK={o:"only",l:"old"};
+let sel=7,uso="",foc="",z=10,tm,raf=0,CH=null,RES=[],refocus=null;
+const go=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;run()})};
+const sit=()=>document.querySelector("input[name=sit]:checked").value;
+const vis=id=>WS[id]&&WS[id].st==="open";
+
+$("gpu").innerHTML=GPUS.map((g,i)=>`<option value="${i}">${g.n} (${g.v} GB, ${g.b} GB/s)</option>`).join("")+'<option value="custom">Personalizada</option><option value="cpu">Somente CPU e RAM</option>';
+$("q").innerHTML=QS.map((q,i)=>`<option value="${i}">${q.n} (${q.b} bits)</option>`).join("");
+$("usos").innerHTML=USOS.map(u=>`<label class="opt"><input type="radio" name="uso" value="${u.k}"><span><b>${u.n}</b><br><small>${u.d} Define meta de ${u.t} tok/s e contexto de ${u.c}k.</small></span></label>`).join("");
+$("chips").innerHTML=PRE.map((p,i)=>`<button class="btn" data-p="${i}">${p[0]}</button>`).join("");
+$("refs").innerHTML=REFS.map(r=>`<li id="r${r[0]}"><b>[${r[0]}]</b> <a href="${r[2]}" target="_blank" rel="noopener noreferrer">${r[1]}</a> <span class="tag ${r[3]==="P"?"t-ok":"t-no"}">${r[3]==="P"?"primária":"secundária"}</span><br><span class="note">${r[4]}</span></li>`).join("");
+
+function save(){clearTimeout(tm);tm=setTimeout(()=>{const p=new URLSearchParams();for(const k in IDS)p.set(k,$(IDS[k]).value);for(const k in CK)p.set(k,$(CK[k]).checked?1:0);p.set("s",sit());p.set("m",sel);p.set("u",uso);try{history.replaceState(null,"","#"+p)}catch(e){}},400)}
+function load(){const p=new URLSearchParams(location.hash.slice(1));for(const k in IDS)if(p.has(k))$(IDS[k]).value=p.get(k);for(const k in CK)if(p.has(k))$(CK[k]).checked=p.get(k)==="1";if(p.get("s")==="buy")document.querySelector("input[name=sit][value=buy]").checked=true;if(p.has("m")&&MODELS[+p.get("m")])sel=+p.get("m");uso=p.get("u")||""}
+
+function hw(){const k=$("gpu").value;let g;
+ if(k==="cpu")g={n:"Somente CPU",v:0,b:0,a:"",s:""};
+ else if(k==="custom")g={n:"Personalizada",v:+$("cv").value||0,b:+$("cb").value||1,a:"",s:""};
+ else g=GPUS[+k]||GPUS[5];
+ return{g,count:g.v?+$("cnt").value:1,ram:+$("ram").value,rbw:+$("rbw").value}}
+function calc(m,h,qb,ctx,eff){
+ const w=m.t*qb/8,kv=m.kv*ctx/1000,need=w+kv+1,act=m.a*qb/8,pen=m.a<m.t?MOE:1,vt=h.g.v*h.count*.95,rt=h.ram*.85;let mode="no",speed=0;
+ if(vt>0&&need<=vt){mode="gpu";speed=eff*h.g.b/act*pen}
+ else if(need<=vt+rt){mode=vt>0?"ram":"cpu";const f=(need-vt)/need;speed=pen/((vt>0?act*(1-f)/(eff*h.g.b):0)+act*f/(eff*h.rbw))}
+ return{w,kv,need,act,mode,speed,pen}}
+const st=(r,t)=>r.mode==="no"?"no":(r.speed>=t?"ok":"slow");
+function OPT(m,qb,ctx,eff,old){const need=m.t*qb/8+m.kv*ctx/1000+1,act=m.a*qb/8,pen=m.a<m.t?MOE:1;
+ return GPUS.filter(g=>old||!g.l).map(g=>{const n=Math.ceil(need/(g.v*.95));return n>4?null:{g,n,sp:eff*g.b/act*pen,cost:g.p*n}}).filter(Boolean)}
+function bestFor(h,qb,ctx,eff,tgt){let b=null;MODELS.forEach(m=>{const r=calc(m,h,qb,ctx,eff);if(r.mode!=="no"&&r.speed>=tgt&&(!b||m.t>b.m.t))b={m,r}});return b}
+function bestBuy(bud,qb,ctx,eff,tgt,old){let b=null;MODELS.forEach(m=>OPT(m,qb,ctx,eff,old).forEach(o=>{if(o.sp<tgt||o.cost>bud)return;if(!b||m.t>b.m.t||(m.t===b.m.t&&o.cost<b.o.cost))b={m,o}}));return b}
+
+function run(){
+ const h=hw(),tgt=+$("tgt").value,qi=+$("q").value||0,qb=QS[qi].b,ctx=+$("ctx").value*1024,eff=+$("eff").value/100,old=$("old").checked,bud=+$("bud").value,buy=sit()==="buy";
+ $("cntw").classList.toggle("hide",!h.g.v);$("custom").classList.toggle("hide",$("gpu").value!=="custom");$("budw").classList.toggle("hide",!buy);
+ $("cntv").textContent=h.count;$("ramv").textContent=h.ram+" GB";$("tgtv").textContent=tgt+" tok/s";$("ctxv").textContent=$("ctx").value+"k tokens";$("effv").textContent=$("eff").value+"%";$("budv").textContent="US$ "+money(bud);
+ set($("qn"),lk(QS[qi].d));
+ set($("src"),h.g.v&&h.g.a?lk(`Arquitetura ${h.g.a}. ${h.g.s?"Especificações em "+h.g.s+".":"Especificações estimadas pelo autor."} ${h.g.l||""}`):"");
+ document.querySelectorAll("#usos .opt").forEach(l=>{const i=l.firstElementChild;i.checked=i.value===uso;l.classList.toggle("on",i.checked)});
+ RES=MODELS.map((m,i)=>{const r=calc(m,h,qb,ctx,eff);return{m,i,r,s:st(r,tgt)}});
+ assist(h,buy,bud,qb,ctx,eff,tgt,old);
+ if(vis("w-tier"))tiers(qb,ctx,eff,tgt,old,bud,buy);
+ if(vis("w-chart"))drawChart(tgt);
+ if(vis("w-tbl"))table(tgt);
+ if(vis("w-det"))detail(h,qb,ctx,eff,tgt,qi,old);
+ save();
+}
+function assist(h,buy,bud,qb,ctx,eff,tgt,old){
+ const m=MODELS[sel],r=RES[sel].r;let o,dg;
+ const P=x=>{x=x||{};const bu=x.bud||bud,q=x.qb||qb,c=x.ctx||ctx,t=x.tgt||tgt,b=buy?bestBuy(bu,q,c,eff,t,old):bestFor(h,q,c,eff,t);return b?b.m:null};
+ if(buy){
+  const b=bestBuy(bud,qb,ctx,eff,tgt,old);
+  o=b?`<strong>${b.m.n}</strong> é o maior modelo que atinge ${tgt} tok/s com até US$ ${money(bud)}: ${b.o.n>1?b.o.n+" x ":""}${b.o.g.n}, cerca de ${f1(b.o.sp)} tok/s, custo aproximado de US$ ${money(b.o.cost)}.<br><button class="btn" data-ap="${GPUS.indexOf(b.o.g)}" data-n="${b.o.n}">Simular com esta placa</button>`:`Nenhum modelo atinge ${tgt} tok/s com US$ ${money(bud)}. Veja os degraus de orçamento, ou reduza a meta, a quantização ou o contexto.`;
+  const c=OPT(m,qb,ctx,eff,old).filter(x=>x.sp>=tgt).sort((a,b)=>a.cost-b.cost)[0];
+  dg=`para ${m.n}, ${c?`a opção mais barata que atinge a meta é ${c.n>1?c.n+" x ":""}${c.g.n}, cerca de US$ ${money(c.cost)}, ${f1(c.sp)} tok/s.`:"nenhuma placa da lista atinge a meta."}`;
+ }else{
+  const ok=RES.filter(x=>x.s==="ok").sort((a,b)=>b.m.t-a.m.t)[0],fit=RES.filter(x=>x.s!=="no").sort((a,b)=>b.r.speed-a.r.speed)[0];
+  o=ok?`<strong>${ok.m.n}</strong> é o maior modelo que atinge ${tgt} tok/s: ${f1(ok.m.t)}B de parâmetros, cerca de ${f1(ok.r.speed)} tok/s, ${f1(ok.r.need)} GB de memória (${MODE[ok.r.mode]}).`:fit?`Nenhum modelo atinge ${tgt} tok/s com este hardware. O mais rápido que cabe é <strong>${fit.m.n}</strong>, com cerca de ${f1(fit.r.speed)} tok/s. Marque "Vou comprar uma placa" para ver opções.`:`Nenhum modelo cabe com este hardware. Reduza a quantização ou o contexto, aumente a VRAM e a RAM, ou marque "Vou comprar uma placa".`;
+  const vt=h.g.v*h.count*.95,tot=vt+h.ram*.85,bw=tgt*r.act/(eff*r.pen);
+  dg=r.mode==="no"?`precisa de ${f1(r.need)} GB e há ${f1(tot)} GB disponíveis (VRAM mais RAM). O gargalo é memória: reduza a quantização ou o contexto, ou adicione VRAM.`
+   :r.mode==="gpu"?(r.speed>=tgt?`cabe na VRAM e roda a cerca de ${f1(r.speed)} tok/s, acima da meta. Há margem para mais contexto.`:`cabe na VRAM, mas o gargalo é a banda: para ${tgt} tok/s precisa de cerca de ${f1(bw)} GB/s e a placa entrega ${h.g.b} GB/s.`)
+   :`${f1((r.need-vt)/r.need*100)}% do modelo fica na RAM, a ${h.rbw} GB/s. O gargalo é a RAM: cada GB que sobe para a VRAM acelera a resposta.`;
+ }
+ const L=buy?[["Com 50% a mais de orçamento",P({bud:bud*1.5})],["Com quantização Q4_K_M",P({qb:4.85})],["Com contexto de 4k",P({ctx:4096})],["Com meta pela metade",P({tgt:tgt/2})]]
+  :[["Com quantização Q4_K_M",P({qb:4.85})],["Com contexto de 4k",P({ctx:4096})],["Com meta pela metade",P({tgt:tgt/2})],["Com meta dobrada",P({tgt:tgt*2})]];
+ set($("best"),`<div class="balloon">${o}</div><div class="diag"><b>Diagnóstico:</b> ${dg}<br><span class="note">Modelo em análise: ${m.n}. Clique em outro no gráfico ou na tabela para trocar.</span></div><p class="note" style="margin:8px 0 2px">Maior modelo possível se você mudar uma coisa:</p><div class="lev">`+L.map(a=>`<div><b>${a[0]}</b>${a[1]?a[1].n+" ("+f1(a[1].t)+"B)":"nenhum modelo atende"}</div>`).join("")+`</div>`);
+}
+function tiers(qb,ctx,eff,tgt,old,bud,buy){
+ const T=[150,300,600,1000,2000,4000,8000];let cur=-1;T.forEach((t,i)=>{if(t<=bud)cur=i});
+ let o=`<thead><tr><th class="n">Orçamento (US$)</th><th>Maior modelo</th><th>Placa</th><th class="n hm">tok/s</th><th class="n">Custo (US$)</th></tr></thead><tbody>`;
+ T.forEach((t,i)=>{const b=bestBuy(t,qb,ctx,eff,tgt,old);o+=`<tr class="${buy&&i===cur?"sel":""}"><td class="n">${money(t)}</td>`+(b?`<td>${b.m.n} (${f1(b.m.t)}B)</td><td>${b.o.n>1?b.o.n+" x ":""}${b.o.g.n}</td><td class="n hm">${f1(b.o.sp)}</td><td class="n">${money(b.o.cost)}</td>`:`<td colspan="4">nenhum modelo atinge a meta</td>`)+`</tr>`});
+ set($("tier"),o+"</tbody>");
+}
+function buildChart(){
+ const w=Math.max(280,Math.floor($("chart").clientWidth)||700);if(CH&&CH.w===w)return;
+ const H=Math.round(Math.min(380,Math.max(260,w*.5))),L=w<500?40:50,R=12,T=10,B=38,X1=600,Y0=2,Y1=400;
+ CH={w,H,L,R,T,B,px:v=>L+Math.log(Math.min(Math.max(v,1),X1))/Math.log(X1)*(w-L-R),py:v=>H-B-Math.log(v/Y0)/Math.log(Y1/Y0)*(H-T-B),inv:x=>Math.exp((x-L)/(w-L-R)*Math.log(X1))};
+ let o=`<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="Parâmetros contra tokens por segundo" font-family="Tahoma,Verdana,sans-serif"><rect id="zone" y="${T}" height="${H-T-B}" fill="#e3f3e0"/>`;
+ (w<500?[1,10,50,100,500]:[1,5,10,25,50,100,250,500]).forEach(v=>{const x=CH.px(v);o+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="#e4e2d6"/><text x="${x}" y="${H-B+15}" font-size="11" text-anchor="middle">${v}</text>`});
+ [3,10,30,100,300].forEach(v=>{const y=CH.py(v);o+=`<line x1="${L}" x2="${w-R}" y1="${y}" y2="${y}" stroke="#e4e2d6"/><text x="${L-6}" y="${y+4}" font-size="11" text-anchor="end">${v}B</text>`});
+ o+=`<line id="tl" y1="${T}" y2="${H-B}" stroke="#0a246a" stroke-width="2"/><g id="dots"></g><text x="${(L+w-R)/2}" y="${H-5}" font-size="12" text-anchor="middle">tokens por segundo (escala logarítmica)</text><text x="11" y="${(T+H-B)/2}" font-size="12" text-anchor="middle" transform="rotate(-90 11 ${(T+H-B)/2})">parâmetros totais</text></svg>`;
+ $("chart").innerHTML=o;CH.dots=$("dots");CH.zone=$("zone");CH.tl=$("tl");
+}
+function drawChart(tgt){
+ buildChart();if(!CH)return;const tx=CH.px(tgt);
+ CH.zone.setAttribute("x",tx);CH.zone.setAttribute("width",Math.max(0,CH.w-CH.R-tx));CH.tl.setAttribute("x1",tx);CH.tl.setAttribute("x2",tx);
+ let o="";RES.filter(x=>x.s!=="no").forEach(x=>{const cx=CH.px(x.r.speed),cy=CH.py(x.m.t),c=x.s==="ok"?"#2f8f2f":"#c77700",lf=cx>CH.w-150,on=x.i===sel;
+  o+=`<g class="dot" tabindex="0" role="button" aria-label="${x.m.n}, ${f1(x.r.speed)} tokens por segundo" data-i="${x.i}"><circle cx="${cx}" cy="${cy}" r="${on?9:6}" fill="${c}" stroke="${on?"#0a246a":"#fff"}" stroke-width="2"/>${CH.w>=560||on?`<text x="${lf?cx-12:cx+12}" y="${cy+4}" font-size="11" text-anchor="${lf?"end":"start"}">${x.m.n.replace(" (MoE)","")}</text>`:""}</g>`});
+ set(CH.dots,o);
+ if(refocus!==null){const el=CH.dots.querySelector(`[data-i="${refocus}"]`);if(el)el.focus();refocus=null}
+}
+function table(tgt){
+ let rows=RES.slice().sort((a,b)=>b.m.t-a.m.t);const hid=rows.filter(x=>x.s==="no").length;if($("only").checked)rows=rows.filter(x=>x.s==="ok");
+ const mx=Math.max(tgt*2,...rows.map(x=>x.r.speed),1);
+ let o=`<thead><tr><th>Modelo</th><th class="n hm">Parâmetros (total / ativos)</th><th class="n">Memória (GB)</th><th class="n">tok/s</th><th class="hm">Velocidade</th><th>Situação</th></tr></thead><tbody>`;
+ rows.forEach(x=>{o+=`<tr tabindex="0" data-i="${x.i}" class="${x.i===sel?"sel":""}"><td>${x.m.n}</td><td class="n hm">${f1(x.m.t)}B / ${f1(x.m.a)}B</td><td class="n">${f1(x.r.need)}</td><td class="n">${x.r.mode==="no"?"-":f1(x.r.speed)}</td><td class="hm"><div class="xp"><i style="width:${Math.min(100,x.r.speed/mx*100)}%"></i><u style="left:${tgt/mx*100}%"></u></div></td><td><span class="tag t-${x.s}">${LAB[x.s]}</span>${x.r.mode==="ram"||x.r.mode==="cpu"?` <small>${MODE[x.r.mode]}</small>`:""}</td></tr>`});
+ if(!rows.length)o+=`<tr><td colspan="6">Nenhum modelo atende a meta. Desmarque o filtro ou ajuste a configuração.</td></tr>`;
+ set($("tbl"),o+"</tbody>");$("miss").textContent=hid?`${hid} modelo(s) não cabem na memória disponível.`:"Todos os modelos cabem na memória disponível.";
+}
+function detail(h,qb,ctx,eff,tgt,qi,old){
+ const m=MODELS[sel],r0=RES[sel].r;$("dt").textContent=m.n;
+ set($("dsrc"),lk(m.r?`Cache de contexto conferido em ${m.r}.`:"Parâmetros e cache de contexto são estimativas do autor a partir dos dados públicos do modelo."));
+ let o=`<thead><tr><th>Quantização</th><th class="n">Pesos (GB)</th><th class="n">Memória total (GB)</th><th class="n">tok/s</th><th>Situação</th></tr></thead><tbody>`;
+ QS.forEach((q,i)=>{const r=calc(m,h,q.b,ctx,eff),s=st(r,tgt);o+=`<tr class="${i===qi?"sel":""}"><td>${q.n}</td><td class="n">${f1(r.w)}</td><td class="n">${f1(r.need)}</td><td class="n">${r.mode==="no"?"-":f1(r.speed)}</td><td><span class="tag t-${s}">${LAB[s]}</span> <small>${r.mode==="no"?"":MODE[r.mode]}</small></td></tr>`});
+ set($("qt"),o+"</tbody>");
+ const op=OPT(m,qb,ctx,eff,old).map(x=>({...x,ok:x.sp>=tgt})).sort((a,b)=>(b.ok-a.ok)||(a.ok?a.cost-b.cost:b.sp-a.sp));
+ let g=`<thead><tr><th>Placa</th><th class="n">Qtd.</th><th class="n">tok/s</th><th class="n">Custo aprox. (US$)</th><th>Situação</th><th class="hm">Fonte da especificação</th></tr></thead><tbody>`;
+ op.slice(0,12).forEach(x=>{g+=`<tr><td>${x.g.n}${x.g.l?` <span class="tag t-leg">suporte limitado</span>`:""}</td><td class="n">${x.n}</td><td class="n">${f1(x.sp)}</td><td class="n">${money(x.cost)}</td><td><span class="tag t-${x.ok?"ok":"slow"}">${LAB[x.ok?"ok":"slow"]}</span></td><td class="hm">${x.g.s?lk(x.g.s):"estimativa"}</td></tr>`});
+ if(!op.length)g+=`<tr><td colspan="6">Nenhuma placa da lista comporta este modelo em até 4 unidades. Reduza a quantização ou o contexto.</td></tr>`;
+ set($("gt"),g+"</tbody>");
+ const vt=h.g.v*h.count*.95,raw=eff*h.g.b/r0.act;
+ let c=`<b>1. Memória.</b> Pesos: ${f1(m.t)}B x ${qb} bits / 8 = ${f1(r0.w)} GB. Cache de contexto: ${m.kv} GB por mil tokens x ${f1(ctx/1000)} = ${f1(r0.kv)} GB. Reserva de 1 GB. Total: <b>${f1(r0.need)} GB</b>. Disponível: ${f1(vt)} GB de VRAM e ${f1(h.ram*.85)} GB de RAM utilizável.<br><b>2. Bytes por token.</b> ${f1(m.a)}B ativos x ${qb} / 8 = <b>${f1(r0.act)} GB</b>${m.a<m.t?" (MoE: só os parâmetros ativos são lidos)":""}.<br><b>3. Velocidade.</b> `;
+ c+=r0.mode==="gpu"?`${h.g.b} GB/s x ${Math.round(eff*100)}% / ${f1(r0.act)} GB = ${f1(raw)} tok/s${m.a<m.t?`, vezes ${MOE} (fator MoE),`:""} resultando em <b>${f1(r0.speed)} tok/s</b>.`
+  :r0.mode==="no"?`o modelo não cabe, então não há velocidade a estimar.`
+  :`parte dos pesos fica na RAM (${h.rbw} GB/s) e o tempo por token soma a leitura em cada memória, resultando em <b>${f1(r0.speed)} tok/s</b>.`;
+ c+=`<br><b>4. Meta.</b> ${tgt} tok/s: ${r0.mode==="no"?"não cabe":r0.speed>=tgt?"atingida":"não atingida"}.<br><span class="note">Método e limites na janela Referências, com as fontes [14][16].</span>`;
+ set($("ct"),lk(c));
+}
+function tab(n){[1,2,3].forEach(i=>{$("tb"+i).setAttribute("aria-selected",i===n);$("p"+i).classList.toggle("hide",i!==n)})}
+[1,2,3].forEach(i=>$("tb"+i).onclick=()=>tab(i));
+
+/* eventos */
+$("usos").onchange=e=>{const u=USOS.find(x=>x.k===e.target.value);if(!u)return;uso=u.k;$("tgt").value=u.t;$("ctx").value=u.c;go()};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PRE[+b.dataset.p];$("gpu").value=p[1]==="cpu"?"cpu":String(GPUS.findIndex(g=>g.n.startsWith(p[1])));$("cnt").value=1;$("ram").value=p[2];$("rbw").value=p[3];go()};
+$("best").onclick=e=>{const b=e.target.closest("button[data-ap]");if(!b)return;$("gpu").value=b.dataset.ap;$("cnt").value=b.dataset.n;document.querySelector("input[name=sit][value=have]").checked=true;go()};
+document.querySelectorAll("#w-cfg select,#w-cfg input,#bud,#only").forEach(e=>e.addEventListener("input",go));
+document.querySelectorAll("input[name=sit]").forEach(e=>e.addEventListener("change",go));
+const hint=e=>{const f=e.target.closest&&e.target.closest("[data-h]");if(f)$("hint").textContent=f.dataset.h};
+$("w-cfg").addEventListener("mouseover",hint);$("w-cfg").addEventListener("focusin",hint);
+$("reset").onclick=()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}location.reload()};
+$("tbl").addEventListener("click",e=>{const r=e.target.closest("tr[data-i]");if(r){sel=+r.dataset.i;go()}});
+$("tbl").addEventListener("keydown",e=>{const r=e.target.closest("tr[data-i]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=+r.dataset.i;go()}});
+const ch=$("chart"),tip=$("tip");
+ch.addEventListener("click",e=>{const d=e.target.closest(".dot");if(d){sel=+d.dataset.i;go();return}
+ const r=ch.getBoundingClientRect(),x=e.clientX-r.left-ch.clientLeft+ch.scrollLeft;if(!CH||x<CH.L||x>CH.w-CH.R)return;
+ $("tgt").value=Math.min(200,Math.max(5,Math.round(CH.inv(x)/5)*5));go()});
+ch.addEventListener("keydown",e=>{const d=e.target.closest(".dot");if(d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=+d.dataset.i;refocus=sel;go()}});
+ch.addEventListener("pointermove",e=>{const d=e.target.closest(".dot");if(!d||!RES[+d.dataset.i]){tip.classList.add("hide");return}
+ const x=RES[+d.dataset.i];set(tip,`<b>${x.m.n}</b><br>${f1(x.r.speed)} tok/s | ${f1(x.r.need)} GB | ${MODE[x.r.mode]}`);tip.classList.remove("hide");tip.style.left=Math.min(e.clientX+14,innerWidth-270)+"px";tip.style.top=Math.min(e.clientY+14,innerHeight-70)+"px"});
+ch.addEventListener("pointerleave",()=>tip.classList.add("hide"));
+if(window.ResizeObserver)new ResizeObserver(()=>{buildChart();go()}).observe(ch);
+
+/* janelas */
+function front(id){foc=id;$(id).style.zIndex=++z;bar()}
+function setSt(id,s){WS[id].st=s;$(id).classList.toggle("hide",s!=="open");if(s==="open"){front(id);go()}else{if(foc===id)foc="";bar()}}
+function bar(){set($("tasks"),Object.keys(WS).filter(k=>WS[k].st!=="closed").map(k=>`<button class="task${WS[k].st==="open"&&foc===k?" on":""}" data-id="${k}">${TT[k]}</button>`).join(""))}
+document.querySelectorAll(".win").forEach(w=>{
+ TT[w.id]=w.dataset.t;WS[w.id]={st:w.classList.contains("hide")?"closed":"open"};
+ const t=document.createElement("div");t.className="tb";
+ t.innerHTML=`<i class="ico"></i><span class="tt">${w.dataset.t}</span><button class="tbtn" data-a="min" aria-label="Minimizar"><b class="g-min"></b></button><button class="tbtn" data-a="max" aria-label="Maximizar"><b class="g-max"></b></button><button class="tbtn x" data-a="close" aria-label="Fechar"><b class="g-x">x</b></button>`;
+ w.prepend(t);
+ w.addEventListener("pointerdown",()=>{if(foc!==w.id)front(w.id)});
+ t.addEventListener("click",e=>{const a=e.target.closest("button");if(!a)return;
+  if(a.dataset.a==="min")setSt(w.id,"min");else if(a.dataset.a==="close")setSt(w.id,"closed");else{w.classList.toggle("maxed");go()}});
+ t.addEventListener("dblclick",e=>{if(!e.target.closest("button")){w.classList.toggle("maxed");go()}});
+ let d=null;
+ t.addEventListener("pointerdown",e=>{if(e.target.closest("button")||mq.matches||w.classList.contains("maxed"))return;
+  d={sx:e.clientX,sy:e.clientY,ox:+w.dataset.x||0,oy:+w.dataset.y||0};w.classList.add("drag");t.setPointerCapture(e.pointerId)});
+ t.addEventListener("pointermove",e=>{if(!d)return;d.x=d.ox+e.clientX-d.sx;d.y=d.oy+e.clientY-d.sy;
+  if(!d.p){d.p=1;requestAnimationFrame(()=>{if(!d)return;d.p=0;w.dataset.x=d.x;w.dataset.y=d.y;w.style.transform=`translate3d(${d.x}px,${d.y}px,0)`})}});
+ const end=()=>{d=null;w.classList.remove("drag")};t.addEventListener("pointerup",end);t.addEventListener("pointercancel",end);
+});
+$("tasks").onclick=e=>{const b=e.target.closest(".task");if(!b)return;const id=b.dataset.id;if(WS[id].st==="open"&&foc===id)setSt(id,"min");else setSt(id,"open")};
+const menu=$("menu");
+$("mi").innerHTML=Object.keys(TT).map(k=>`<button data-id="${k}">${TT[k]}</button>`).join("");
+$("start").onclick=e=>{e.stopPropagation();menu.classList.toggle("hide")};
+menu.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="mrs"){document.querySelectorAll(".win").forEach(w=>{w.classList.remove("maxed");w.style.transform="";w.dataset.x=w.dataset.y=0;if(w.id!=="w-ref")setSt(w.id,"open")})}
+ else setSt(b.dataset.id,"open");menu.classList.add("hide")};
+document.addEventListener("click",e=>{if(!menu.contains(e.target))menu.classList.add("hide");
+ const a=e.target.closest("a[data-ref]");if(a){e.preventDefault();setSt("w-ref","open");const li=$("r"+a.dataset.ref);if(li){li.scrollIntoView({block:"center"});li.classList.add("flash");setTimeout(()=>li.classList.remove("flash"),1800)}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu.classList.add("hide")});
+const clk=()=>{$("clk").textContent=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};clk();setInterval(clk,30000);
+
+$("gpu").value="5";$("rbw").value="45";load();["gpu","q","rbw"].forEach(i=>{if($(i).selectedIndex<0)$(i).selectedIndex=i==="gpu"?5:i==="rbw"?1:0});
+if($("rbw").value==="")$("rbw").value="45";
+front("w-asst");buildChart();run();
+</script>
+<style>.ag-nav-back{position:fixed;top:12px;left:12px;z-index:9999;background:rgba(79,70,229,.9);color:#fff;border:none;border-radius:50px;padding:.4rem .9rem;font-size:.8rem;font-family:system-ui,sans-serif;font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:.35rem;box-shadow:0 2px 10px rgba(0,0,0,.25);backdrop-filter:blur(4px);transition:background .2s,transform .2s}.ag-nav-back:hover{background:rgba(55,48,163,.95);transform:translateY(-1px)}</style><a href="https://passosdomingues.github.io/webappshowcase/site/main.html" class="ag-nav-back" aria-label="Voltar ao índice">&#8592; Índice</a>
+</body>
+</html>

@@ -539,6 +539,17 @@
     "size": "30KB"
   },
   {
+    "id": "seletor-llm-xp",
+    "title": "Seletor de LLM local",
+    "description": "Clique para visualizar este projeto.",
+    "category": "Outros",
+    "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/seletor-llm-xp.html",
+    "bodyText": "Seletor de LLM local Atalhos Hardware Placa de vídeo VRAM (GB)Banda (GB/s) Quantidade de placas Memória RAM Banda da RAM DDR4 canal único, ~25 GB/sDDR4 dois canais, ~45 GB/sDDR5 dois canais, ~80 GB/sServidor, vários canais, ~200 GB/s Incluir placas antigas nas recomendações Objetivo e modelo Meta de velocidade Quantização Contexto Eficiência do software Restaurar padrões Passe o mouse ou foque em um controle para ver a explicação. 1O que você vai fazer com o modelo? 2Qual é a sua situação? Já tenho o hardware (ajuste na janela de configuração) Vou comprar uma placa Orçamento para a placa 3Recomendação Para a meta, a quantização e o contexto atuais: o maior modelo que cada orçamento compra, só com VRAM. Preços são estimativas do autor, sem data de coleta. Clique em um ponto para analisar o modelo. Clique no fundo do gráfico para definir a meta. atinge a metacabe, abaixo da meta | linha vertical: meta | modelos que não cabem não aparecem Mostrar só os que atingem a meta QuantizaçãoPlacas que rodamComo foi calculado Considera só VRAM, sem offload para RAM. Preços em dólar são estimativas do autor, sem data de coleta: confira no mercado. No Brasil, importação e impostos elevam o total. Como a velocidade é estimada tokens/s = banda x eficiência / bytes lidos por token. Em modelos MoE só os parâmetros ativos são lidos, e um fator de 0,5 desconta o custo de roteamento dos especialistas, calibrado com uma única estimativa secundária da RTX 3090 [16]. Offload na RAM soma o tempo de ler cada parte na sua banda. Em várias placas a VRAM soma, mas a velocidade fica a de uma placa. O cache de contexto assume FP16. Para o Qwen3 30B-A3B vale 2 x 48 x 4 x 128 x 2 bytes = 98.304 bytes por token, ou 0,098 GB por 1000 tokens [14]. Nos demais modelos o cache é estimativa. Não há medições primárias de tokens/s nesta lista, então espere variação de cerca de 30% ou mais. Fontes Seletor de LLM localRestaurar janelas iniciar &#8592; Índice",
+    "sha512": "655833de5438e52116f7ec867e87fe49f94cb3560e46f9ec25c1a295cbaf83090d3a15fe46cec8bd7d6ab42081b34d7992b720bf44ba0e0b3fec3ffb9cc406d0",
+    "sha512Short": "655833de5438e521",
+    "size": "44KB"
+  },
+  {
     "id": "startupFinances",
     "title": "Análise Financeira Avançada - Monte Carlo",
     "description": "Calculando cenários probabilísticos...",
