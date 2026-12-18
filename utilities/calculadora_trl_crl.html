@@ -390,6 +390,74 @@ svg { display: block; flex-shrink: 0; }
 .gap-banner.com-lag   { background: #FFF4E0; }
 
 /* ══════════════════════════════════════════════════════════
+   TRL × CRL MATRIX CARD (VALE DA MORTE)
+══════════════════════════════════════════════════════════ */
+.matrix-card {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 18px; box-shadow: var(--shadow-sm);
+  margin-bottom: 22px;
+}
+.matrix-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px; margin-bottom: 14px;
+}
+.matrix-header-title {
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.matrix-header-title svg { width: 15px; height: 15px; color: var(--accent); }
+.matrix-header-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.matrix-status-chip {
+  font-size: 11px; font-weight: 700; padding: 3px 9px;
+  border: 1px solid var(--border); background: var(--surface-alt);
+  color: var(--text-sec); white-space: nowrap;
+}
+.matrix-status-chip.zone-death { background: var(--warn-soft); border-color: var(--warn); color: #8A0A14; }
+.matrix-status-chip.zone-adoption { background: #FFF4E0; border-color: var(--orange); color: #8A2600; }
+.matrix-status-chip.zone-scale { background: var(--crl-soft); border-color: var(--crl); color: #0B530B; }
+.matrix-status-chip.zone-demand { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+.matrix-status-chip.zone-explore { background: var(--surface-alt); border-color: var(--border-dark); color: var(--text-sec); }
+.matrix-canvas-wrap {
+  width: 100%; overflow-x: auto;
+  border: 1px solid #E5E5E5; background: #FFFFFF;
+  padding: 6px;
+}
+#trl-crl-matrix-canvas {
+  display: block; width: 100%; min-width: 720px; height: auto; background: #FFFFFF;
+}
+.matrix-legend-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  margin-top: 10px; font-size: 11.5px; color: var(--text-sec);
+}
+.matrix-legend-items { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.matrix-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.matrix-swatch-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px var(--accent); display: inline-block;
+}
+.matrix-swatch-hatch {
+  width: 14px; height: 10px; border: 1px dashed #333;
+  background-image: radial-gradient(#666 0.75px, transparent 0.75px);
+  background-size: 3px 3px; display: inline-block;
+}
+.matrix-refs {
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px; color: var(--muted); line-height: 1.55;
+}
+.matrix-refs strong { color: var(--text-sec); }
+.matrix-refs ul {
+  margin-top: 6px; padding-left: 18px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════
    SEMANTIC ASSISTANT
 ══════════════════════════════════════════════════════════ */
 .semantic-card {
@@ -784,6 +852,49 @@ svg { display: block; flex-shrink: 0; }
       </div>
     </div>
 
+    <!-- Matriz Bidimensional TRL × CRL e Vale da Morte -->
+    <section class="matrix-card" aria-labelledby="matrix-card-title">
+      <div class="matrix-header">
+        <div class="matrix-header-title" id="matrix-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><rect x="3" y="3" width="18" height="18" rx="1"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          Matriz TRL × CRL e Dinâmica do Vale da Morte
+        </div>
+        <div class="matrix-header-actions">
+          <span class="matrix-status-chip" id="matrix-zone-chip">Aguardando preenchimento</span>
+          <button class="btn" id="matrix-png-btn" title="Exportar Matriz TRL × CRL e Vale da Morte como PNG">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Matriz TRL×CRL (PNG)
+          </button>
+        </div>
+      </div>
+
+      <div class="matrix-canvas-wrap">
+        <canvas id="trl-crl-matrix-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="matrix-legend-row">
+        <div class="matrix-legend-items">
+          <span class="matrix-legend-item">
+            <span class="matrix-swatch-dot"></span>
+            <span id="matrix-pos-label">Posição atual do projeto (atualiza automaticamente com os checkboxes)</span>
+          </span>
+          <span class="matrix-legend-item">
+            <span class="matrix-swatch-hatch"></span>
+            <span>Zona hachurada: Vale da Morte (TRL 4–7; CRL baixo/médio)</span>
+          </span>
+        </div>
+        <span style="font-size:11px; color:var(--muted);">Escala CRL convertida proporcionalmente: CRL 1–5 → 1–9 (CRL × 1,8)</span>
+      </div>
+
+      <div class="matrix-refs">
+        <strong>Fonte:</strong> Elaboração própria com base em Mankins (1995) e KTH Innovation (2023). <strong>Nota:</strong> A faixa hachurada com pontilhamento (<em>dithering</em>) destaca o Vale da Morte e o Vale da Adoção, onde o descompasso entre maturidade tecnológica e comercial coincide com a queda de fomento inicial e a escalada de custos.
+        <ul>
+          <li>Mankins, J. C. (1995). <em>Technology Readiness Levels: A White Paper</em>. NASA Office of Space Access and Technology.</li>
+          <li>KTH Innovation (2023). <em>KTH Innovation Readiness Level™ Guide (BRL/CRL/TRL)</em>. KTH Royal Institute of Technology.</li>
+        </ul>
+      </div>
+    </section>
+
     <!-- Assistente Semântico BM25 -->
     <div class="semantic-card">
       <div class="semantic-header">
@@ -1148,6 +1259,638 @@ function renderRadar(canvas, forExport=false) {
 }
 
 // ══════════════════════════════════════════════════════════
+//  TRL × CRL MATRIX & VALLEY OF DEATH CANVAS
+// ══════════════════════════════════════════════════════════
+function getMatrixZone(trl, crl9) {
+  if (trl === null || crl9 === null) {
+    return { key: 'pending', label: 'Aguardando preenchimento', cls: '' };
+  }
+  if (trl >= 4 && trl <= 7 && crl9 <= 4.0) {
+    return { key: 'death', label: 'Zona: Vale da Morte', cls: 'zone-death' };
+  }
+  if (trl > 7 && crl9 <= 4.0) {
+    return { key: 'adoption', label: 'Zona: Vale da Adoção', cls: 'zone-adoption' };
+  }
+  if (trl < 4 && crl9 >= 6.5) {
+    return { key: 'demand', label: 'Zona: Demanda Clara sem Tecnologia', cls: 'zone-demand' };
+  }
+  if (trl >= 6.5 && crl9 >= 6.5) {
+    return { key: 'scale', label: 'Zona: Prontidão para Escala', cls: 'zone-scale' };
+  }
+  if (trl <= 4 && crl9 < 4.5) {
+    return { key: 'explore', label: 'Zona: Pesquisa Exploratória', cls: 'zone-explore' };
+  }
+  return { key: 'transition', label: 'Zona: Trajetória de Transição', cls: 'zone-demand' };
+}
+
+function makeDitherPattern(ctx) {
+  const p = document.createElement('canvas');
+  p.width = 6; p.height = 6;
+  const pc = p.getContext('2d');
+  pc.fillStyle = '#F7F7F7';
+  pc.fillRect(0, 0, 6, 6);
+  pc.fillStyle = 'rgba(40,40,40,0.22)';
+  pc.fillRect(0, 0, 1.5, 1.5);
+  pc.fillRect(3, 3, 1.5, 1.5);
+  pc.fillStyle = 'rgba(80,80,80,0.12)';
+  pc.fillRect(3, 0, 1, 1);
+  pc.fillRect(0, 3, 1, 1);
+  return ctx.createPattern(p, 'repeat');
+}
+
+function drawCalloutBox(ctx, x, y, w, h, titleLines, subLines) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.strokeStyle = '#9A9A9A';
+  ctx.lineWidth = 1;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeRect(x, y, w, h);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const totalLines = titleLines.length + subLines.length;
+  const lhTitle = 14.5, lhSub = 12;
+  const blockH = titleLines.length * lhTitle + subLines.length * lhSub + (subLines.length ? 3 : 0);
+  let curY = y + (h - blockH) / 2 + lhTitle / 2;
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 12px 'Segoe UI', sans-serif";
+  titleLines.forEach(line => {
+    ctx.fillText(line, x + w / 2, curY);
+    curY += lhTitle;
+  });
+  if (subLines.length) curY += 3;
+  ctx.fillStyle = '#333333';
+  ctx.font = "10.5px 'Segoe UI', sans-serif";
+  subLines.forEach(line => {
+    ctx.fillText(line, x + w / 2, curY);
+    curY += lhSub;
+  });
+  ctx.restore();
+}
+
+function drawBracketH(ctx, x1, x2, y, label) {
+  const tick = 5;
+  ctx.save();
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y - tick);
+  ctx.lineTo(x1, y);
+  ctx.lineTo(x2, y);
+  ctx.lineTo(x2, y - tick);
+  ctx.stroke();
+  ctx.fillStyle = '#222';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  const lines = label.split('\n');
+  lines.forEach((ln, i) => ctx.fillText(ln, (x1 + x2) / 2, y + 4 + i * 13));
+  ctx.restore();
+}
+
+function drawBracketV(ctx, x, yBottom, yTop, label) {
+  const tick = 5;
+  ctx.save();
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(x + tick, yBottom);
+  ctx.lineTo(x, yBottom);
+  ctx.lineTo(x, yTop);
+  ctx.lineTo(x + tick, yTop);
+  ctx.stroke();
+  ctx.translate(x - 10, (yBottom + yTop) / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#222';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  const lines = label.split('\n');
+  lines.forEach((ln, i) => ctx.fillText(ln, 0, (i - (lines.length - 1)) * 13));
+  ctx.restore();
+}
+
+function drawSmoothCurve(ctx, pts) {
+  if (pts.length < 2) return;
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+  }
+}
+
+function renderTrlCrlMatrix(canvas, forExport=false) {
+  if (!canvas) return;
+  const LOGICAL_W = 1280, LOGICAL_H = 720;
+  const scale = forExport ? 2 : 1;
+  if (canvas.width !== LOGICAL_W * scale || canvas.height !== LOGICAL_H * scale) {
+    canvas.width = LOGICAL_W * scale;
+    canvas.height = LOGICAL_H * scale;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  const W = LOGICAL_W, H = LOGICAL_H;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  const trl = getTRL();
+  const crl = getCRL();
+  const crl9 = crl !== null ? +(crl * 1.8).toFixed(2) : null;
+  const tech = document.getElementById('tech-input')?.value.trim() || '';
+  const inst = document.getElementById('inst-input')?.value.trim() || '';
+  const pattern = makeDitherPattern(ctx);
+
+  // Main Figure Title
+  ctx.fillStyle = '#111111';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = "bold 20px 'Segoe UI', sans-serif";
+  ctx.fillText('Figura 1. Mapeamento bidimensional TRL × CRL e o Vale da Morte na inovação tecnológica', W / 2, 28);
+
+  if (forExport || tech || inst) {
+    const parts = [];
+    if (tech) parts.push(`Projeto: ${tech}`);
+    if (inst) parts.push(`Instituição: ${inst}`);
+    if (trl !== null || crl !== null) {
+      parts.push(`Posição atual: TRL ${trl ?? '—'} · CRL ${crl !== null ? `${crl}/5 (≈ ${crl9.toFixed(1).replace('.', ',')}/9)` : '—'}`);
+    }
+    if (parts.length) {
+      ctx.fillStyle = '#4A4A4A';
+      ctx.font = "12px 'Segoe UI', sans-serif";
+      ctx.fillText(parts.join('   ·   '), W / 2, 52);
+    }
+  }
+
+  // ── PANEL A: MATRIZ TRL × CRL ──
+  const ax0 = 132, ay0 = 104, aw = 468, ah = 456;
+  const ax1 = ax0 + aw, ay1 = ay0 + ah;
+  const aMax = 9.5;
+  const ax = t => ax0 + ((t - 1) / (aMax - 1)) * aw;
+  const ay = c => ay1 - ((c - 1) / (aMax - 1)) * ah;
+
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 13.5px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.fillText('A. Matriz de Maturidade Tecnológica (TRL) × Maturidade de Cliente (CRL)', ax0 + aw / 2, 82);
+
+  // Subtle gray outer frame / grid
+  ctx.strokeStyle = '#E6E6E6';
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 9; i++) {
+    const gx = ax(i), gy = ay(i);
+    ctx.beginPath(); ctx.moveTo(gx, ay0); ctx.lineTo(gx, ay1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax0, gy); ctx.lineTo(ax1, gy); ctx.stroke();
+  }
+
+  // Subtle right border
+  ctx.strokeStyle = '#CCCCCC';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(ax0, ay0, aw, ah);
+
+  // Diagonal ideal band (TRL ≈ CRL)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ax0, ay0, aw, ah);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
+  ctx.beginPath();
+  ctx.moveTo(ax(1 - 0.35), ay(1 + 0.35));
+  ctx.lineTo(ax(aMax - 0.35), ay(aMax + 0.35));
+  ctx.lineTo(ax(aMax + 0.35), ay(aMax - 0.35));
+  ctx.lineTo(ax(1 + 0.35), ay(1 - 0.35));
+  ctx.closePath();
+  ctx.fill();
+
+  // Dashed diagonal arrow
+  ctx.strokeStyle = '#222222';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([7, 5]);
+  ctx.beginPath();
+  ctx.moveTo(ax(1), ay(1));
+  ctx.lineTo(ax(8.05), ay(8.05));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Arrowhead at (8.2, 8.2)
+  const arrX = ax(8.2), arrY = ay(8.2);
+  ctx.fillStyle = '#222222';
+  ctx.beginPath();
+  ctx.moveTo(arrX, arrY);
+  ctx.lineTo(arrX - 11, arrY + 2);
+  ctx.lineTo(arrX - 2, arrY + 11);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Diagonal label
+  ctx.save();
+  ctx.translate(ax(4.95), ay(5.32));
+  ctx.rotate(-Math.PI / 4);
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.fillText('Trajetória ideal de desenvolvimento (TRL ≈ CRL)', 0, 0);
+  ctx.restore();
+
+  // Hatched Vale da Morte zone: TRL 4–7, CRL 1–4
+  const vx = ax(4), vw = ax(7) - ax(4);
+  const vy = ay(4), vh = ay(1) - ay(4);
+  ctx.save();
+  ctx.fillStyle = pattern;
+  ctx.fillRect(vx, vy, vw, vh);
+  ctx.fillStyle = 'rgba(0,0,0,0.03)';
+  ctx.fillRect(vx, vy, vw, vh);
+  ctx.strokeStyle = '#222222';
+  ctx.lineWidth = 1.9;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(vx, vy, vw, vh);
+  ctx.setLineDash([]);
+  // Text inside Vale da Morte
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const vcx = vx + vw / 2;
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 13.5px 'Segoe UI', sans-serif";
+  ctx.fillText('VALE DA MORTE', vcx, vy + 24);
+  ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+  ctx.fillText('(TRL 4–7;', vcx, vy + 43);
+  ctx.fillText('CRL baixo/médio)', vcx, vy + 58);
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  ctx.fillStyle = '#222222';
+  ctx.fillText('— Fim do fomento inicial;', vcx, vy + 80);
+  ctx.fillText('alto custo de integração;', vcx, vy + 96);
+  ctx.fillText('ausência de tração', vcx, vy + 112);
+  ctx.fillText('comercial —', vcx, vy + 128);
+  ctx.restore();
+
+  // 4 Quadrant callout boxes
+  drawCalloutBox(ctx, ax(1.12), ay(8.62), ax(3.92) - ax(1.12), ay(6.96) - ay(8.62),
+    ['Demanda Clara', 'sem Tecnologia'], ['(Necessidade validada;', 'solução técnica incipiente)']);
+  drawCalloutBox(ctx, ax(6.82), ay(8.62), ax(9.40) - ax(6.82), ay(7.08) - ay(8.62),
+    ['Prontidão para Escala'], ['(Tecnologia provada;', 'vendas escaláveis)']);
+  drawCalloutBox(ctx, ax(1.12), ay(2.68), ax(3.86) - ax(1.12), ay(1.22) - ay(2.68),
+    ['Pesquisa Exploratória'], ['(Prova de conceito;', 'hipótese de mercado)']);
+  drawCalloutBox(ctx, ax(7.12), ay(2.68), ax(9.40) - ax(7.12), ay(1.22) - ay(2.68),
+    ['Vale da Adoção'], ['(Tecnologia madura;', 'baixa adoção/vendas)']);
+
+  // Panel A axes spines
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(ax0, ay0);
+  ctx.lineTo(ax0, ay1);
+  ctx.lineTo(ax1, ay1);
+  ctx.stroke();
+
+  // Panel A ticks 1..9
+  ctx.fillStyle = '#111111';
+  ctx.font = "11.5px 'Segoe UI', sans-serif";
+  for (let i = 1; i <= 9; i++) {
+    // X ticks
+    const gx = ax(i);
+    ctx.beginPath(); ctx.moveTo(gx, ay1); ctx.lineTo(gx, ay1 + 5); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(String(i), gx, ay1 + 7);
+    // Y ticks
+    const gy = ay(i);
+    ctx.beginPath(); ctx.moveTo(ax0 - 5, gy); ctx.lineTo(ax0, gy); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(i), ax0 - 9, gy);
+  }
+
+  // Panel A brackets
+  drawBracketH(ctx, ax(1), ax(3.88), ay1 + 29, 'Pesquisa / Conceito\n(1–3)');
+  drawBracketH(ctx, ax(4.06), ax(6.88), ay1 + 29, 'Validação / Protótipo\n(4–6)');
+  drawBracketH(ctx, ax(7.06), ax(9.42), ay1 + 29, 'Operação / Escala\n(7–9)');
+
+  drawBracketV(ctx, ax0 - 34, ay(1), ay(3.88), 'Hipótese /\nProblema (1–3)');
+  drawBracketV(ctx, ax0 - 34, ay(4.06), ay(6.88), 'Interesse /\nTeste Inicial (4–6)');
+  drawBracketV(ctx, ax0 - 34, ay(7.06), ay(9.42), 'Vendas / Escala\n(7–9)');
+
+  // Panel A axis titles
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 13px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('Nível de Prontidão Tecnológica — TRL (1 a 9)', ax0 + aw / 2, ay1 + 65);
+
+  ctx.save();
+  ctx.translate(46, ay0 + ah / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Nível de Prontidão de Cliente — CRL (1 a 9)', 0, 0);
+  ctx.restore();
+
+  // Live project marker on Panel A
+  if (trl !== null && crl9 !== null) {
+    const px = ax(Math.max(1, Math.min(9.2, trl)));
+    const py = ay(Math.max(1, Math.min(9.2, crl9)));
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,120,212,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px, ay1); ctx.lineTo(px, py);
+    ctx.moveTo(ax0, py); ctx.lineTo(px, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Halo & dot
+    ctx.fillStyle = 'rgba(0,120,212,0.22)';
+    ctx.beginPath(); ctx.arc(px, py, 12, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = '#0078D4';
+    ctx.beginPath(); ctx.arc(px, py, 6.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Smart floating label
+    const lbl = `Seu projeto: TRL ${trl} · CRL ${crl}/5`;
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    const lw = ctx.measureText(lbl).width + 14;
+    const lh = 22;
+    let lx = px + 14;
+    let ly = py - lh - 10;
+    if (lx + lw > ax1 - 4) lx = px - lw - 14;
+    if (lx < ax0 + 4) lx = ax0 + 4;
+    if (ly < ay0 + 4) ly = py + 14;
+    if (ly + lh > ay1 - 4) ly = ay1 - lh - 4;
+
+    ctx.fillStyle = '#0078D4';
+    ctx.fillRect(lx, ly, lw, lh);
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(lx, ly, lw, lh);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(lbl, lx + 7, ly + lh / 2);
+    ctx.restore();
+  } else if (trl !== null) {
+    const px = ax(trl);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,120,212,0.65)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(px, ay0); ctx.lineTo(px, ay1); ctx.stroke();
+    ctx.restore();
+  } else if (crl9 !== null) {
+    const py = ay(crl9);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(16,124,16,0.65)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(ax0, py); ctx.lineTo(ax1, py); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ── PANEL B: DINÂMICA DE FINANCIAMENTO E CUSTOS ──
+  const bx0 = 720, by0 = 104, bw = 492, bh = 456;
+  const bx1 = bx0 + bw, by1 = by0 + bh;
+  const bx = t => bx0 + ((t - 0.65) / 8.85) * bw;
+  const by = v => by1 - v * bh;
+
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 13.5px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.fillText('B. Dinâmica de Financiamento e Custos no Percurso de Inovação', bx0 + bw / 2, 82);
+
+  // Hatched Zona de Maior Mortalidade (TRL 4–7)
+  const bvx = bx(4), bvw = bx(7) - bx(4);
+  ctx.save();
+  ctx.fillStyle = pattern;
+  ctx.fillRect(bvx, by0, bvw, bh);
+  ctx.strokeStyle = '#666666';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(bx(4), by0); ctx.lineTo(bx(4), by1);
+  ctx.moveTo(bx(7), by0); ctx.lineTo(bx(7), by1);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 12px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('Zona de Maior', bvx + bvw / 2, by0 + 18);
+  ctx.fillText('Mortalidade', bvx + bvw / 2, by0 + 34);
+  ctx.fillText('(TRL 4–7)', bvx + bvw / 2, by0 + 50);
+  ctx.restore();
+
+  // Curves data
+  const capVals = [
+    [1, 0.78], [2, 0.77], [3, 0.70], [4, 0.43],
+    [5, 0.16], [6, 0.13], [7, 0.24], [8, 0.43], [9, 0.53]
+  ];
+  const costVals = [
+    [1, 0.06], [2, 0.07], [3, 0.09], [4, 0.14],
+    [5, 0.25], [6, 0.44], [7, 0.68], [8, 0.80], [9, 0.88]
+  ];
+  const capPts = capVals.map(([t, v]) => ({ x: bx(t), y: by(v) }));
+  const costPts = costVals.map(([t, v]) => ({ x: bx(t), y: by(v) }));
+
+  // Dashed cost curve
+  ctx.save();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 2.4;
+  ctx.setLineDash([8, 5]);
+  ctx.beginPath();
+  drawSmoothCurve(ctx, costPts);
+  ctx.stroke();
+  ctx.restore();
+
+  // Solid capital availability curve
+  ctx.save();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  drawSmoothCurve(ctx, capPts);
+  ctx.stroke();
+  ctx.restore();
+
+  // Dots on capital curve
+  capPts.forEach(p => {
+    ctx.fillStyle = '#111111';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, 2 * Math.PI); ctx.fill();
+  });
+
+  // Panel B axes with arrowheads
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.moveTo(bx0, by0 + 2);
+  ctx.lineTo(bx0, by1);
+  ctx.lineTo(bx1 - 2, by1);
+  ctx.stroke();
+  // Y arrow
+  ctx.fillStyle = '#111111';
+  ctx.beginPath();
+  ctx.moveTo(bx0, by0 - 6); ctx.lineTo(bx0 - 5, by0 + 4); ctx.lineTo(bx0 + 5, by0 + 4);
+  ctx.closePath(); ctx.fill();
+  // X arrow
+  ctx.beginPath();
+  ctx.moveTo(bx1 + 6, by1); ctx.lineTo(bx1 - 4, by1 - 5); ctx.lineTo(bx1 - 4, by1 + 5);
+  ctx.closePath(); ctx.fill();
+
+  // Panel B ticks 1..9
+  ctx.fillStyle = '#111111';
+  ctx.font = "11.5px 'Segoe UI', sans-serif";
+  for (let i = 1; i <= 9; i++) {
+    const gx = bx(i);
+    ctx.beginPath(); ctx.moveTo(gx, by1); ctx.lineTo(gx, by1 + 5); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(String(i), gx, by1 + 7);
+  }
+
+  // Panel B brackets
+  drawBracketH(ctx, bx(1), bx(3.85), by1 + 29, '1–3');
+  drawBracketH(ctx, bx(4.02), bx(6.98), by1 + 29, '4–7 (Vale da Morte)');
+  drawBracketH(ctx, bx(7.15), bx(9), by1 + 29, '8–9');
+
+  // Panel B axis titles
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 13px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('Nível de Prontidão Tecnológica (TRL 1 a 9)', bx0 + bw / 2, by1 + 65);
+
+  ctx.save();
+  ctx.translate(bx0 - 30, by0 + bh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Recursos / Custos / Apoio', 0, 0);
+  ctx.restore();
+
+  // Panel B annotations
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#111111';
+  ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+  ctx.fillText('Disponibilidade de capital /', bx(0.95), by(0.90));
+  ctx.fillText('Apoio financeiro', bx(0.95), by(0.90) + 14);
+
+  ctx.textAlign = 'center';
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  ctx.fillText('Fomento público /', bx(2.15), by(0.71));
+  ctx.fillText('Bolsas', bx(2.15), by(0.71) + 14);
+
+  ctx.textAlign = 'left';
+  ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+  ctx.fillText('Custo acumulado e', bx(0.95), by(0.24));
+  ctx.fillText('complexidade de', bx(0.95), by(0.24) + 14);
+  ctx.fillText('integração', bx(0.95), by(0.24) + 28);
+
+  // Pill inside Vale da Morte gap
+  const gBoxX = bx(4.12), gBoxY = by(0.57), gBoxW = bx(6.18) - bx(4.12), gBoxH = 38;
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillRect(gBoxX, gBoxY, gBoxW, gBoxH);
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+  ctx.lineWidth = 0.8;
+  ctx.strokeRect(gBoxX, gBoxY, gBoxW, gBoxH);
+  ctx.fillStyle = '#111111';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = "bold 11px 'Segoe UI', sans-serif";
+  ctx.fillText('Gargalo de Financiamento', gBoxX + gBoxW / 2, gBoxY + 12);
+  ctx.font = "bold 10.5px 'Segoe UI', sans-serif";
+  ctx.fillText('(Vale da Morte)', gBoxX + gBoxW / 2, gBoxY + 26);
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  ctx.fillText('Prototipagem em', bx(8.2), by(0.68));
+  ctx.fillText('ambiente relevante,', bx(8.2), by(0.68) + 14);
+  ctx.fillText('certificação e escala', bx(8.2), by(0.68) + 28);
+
+  ctx.fillText('Capital privado /', bx(8.4), by(0.32));
+  ctx.fillText('Corporate VC /', bx(8.4), by(0.32) + 14);
+  ctx.fillText('Receita', bx(8.4), by(0.32) + 28);
+
+  // Live TRL indicator on Panel B
+  if (trl !== null) {
+    const tpx = bx(trl);
+    const capPt = capPts[trl - 1];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,120,212,0.72)';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(tpx, by0 + 68); ctx.lineTo(tpx, by1); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (capPt) {
+      ctx.fillStyle = 'rgba(0,120,212,0.22)';
+      ctx.beginPath(); ctx.arc(capPt.x, capPt.y, 11, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = '#0078D4';
+      ctx.beginPath(); ctx.arc(capPt.x, capPt.y, 5.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.stroke();
+    }
+
+    const badge = `TRL ${trl}`;
+    ctx.font = "bold 10.5px 'Segoe UI', sans-serif";
+    const bwLbl = ctx.measureText(badge).width + 12;
+    ctx.fillStyle = '#0078D4';
+    ctx.fillRect(tpx - bwLbl / 2, by1 - 24, bwLbl, 18);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(badge, tpx, by1 - 15);
+    ctx.restore();
+  }
+
+  // Footer citations inside canvas
+  ctx.strokeStyle = '#E0E0E0';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(40, 658); ctx.lineTo(W - 40, 658);
+  ctx.stroke();
+
+  ctx.fillStyle = '#333333';
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('Fonte: Elaboração própria com base em Mankins (1995) e KTH Innovation (2023). Nota: A faixa hachurada com pontilhamento (dithering) destaca o Vale da Morte e o Vale', W / 2, 666);
+  ctx.fillText('da Adoção, onde o descompasso entre maturidade tecnológica e comercial coincide com a queda de fomento inicial e a escalada de custos.', W / 2, 682);
+
+  if (forExport) {
+    ctx.fillStyle = '#888888';
+    ctx.font = "italic 9.5px 'Segoe UI', sans-serif";
+    ctx.textAlign = 'right';
+    ctx.fillText('Gerado localmente (100% Client-side) · WebApp Showcase', W - 26, H - 14);
+  }
+
+  ctx.restore();
+
+  // Update UI chip & legend label (when rendering the on-screen canvas)
+  if (!forExport) {
+    const chip = document.getElementById('matrix-zone-chip');
+    const posLbl = document.getElementById('matrix-pos-label');
+    if (chip) {
+      const z = getMatrixZone(trl, crl9);
+      chip.className = 'matrix-status-chip' + (z.cls ? ' ' + z.cls : '');
+      chip.textContent = (trl !== null && crl9 !== null)
+        ? `${z.label} (TRL ${trl} · CRL ${crl}/5)`
+        : (trl !== null ? `TRL ${trl} · preencha CRL` : (crl !== null ? `CRL ${crl}/5 · preencha TRL` : z.label));
+    }
+    if (posLbl) {
+      posLbl.textContent = (trl !== null && crl9 !== null)
+        ? `Seu projeto: TRL ${trl} / 9 · CRL ${crl} / 5 (≈ ${crl9.toFixed(1).replace('.', ',')} / 9)`
+        : 'Posição atual do projeto (atualiza automaticamente com os checkboxes)';
+    }
+  }
+}
+
+function exportMatrixPNG() {
+  const c = document.createElement('canvas');
+  renderTrlCrlMatrix(c, true);
+  const a = document.createElement('a');
+  const slug = (document.getElementById('tech-input').value.trim() || 'tecnologia')
+    .toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+  a.href = c.toDataURL('image/png');
+  a.download = `matriz_trl_crl_vale_da_morte_${slug}_${new Date().toISOString().slice(0, 10)}.png`;
+  a.click();
+  showToast('Matriz TRL × CRL exportada como PNG', 'success');
+}
+
+// ══════════════════════════════════════════════════════════
 //  SIDEBAR RENDER
 // ══════════════════════════════════════════════════════════
 function renderSidebar() {
@@ -1291,6 +2034,7 @@ function updateDashboard() {
   updateProgressBars();
   renderSidebar();
   renderRadar(document.getElementById('radar-canvas'));
+  renderTrlCrlMatrix(document.getElementById('trl-crl-matrix-canvas'));
 }
 
 // ══════════════════════════════════════════════════════════
@@ -1544,6 +2288,11 @@ function initModals() {
     showToast('Relatório Markdown exportado com sucesso', 'success');
   });
   document.getElementById('radar-png-btn').addEventListener('click', exportRadarPNG);
+  document.getElementById('matrix-png-btn').addEventListener('click', exportMatrixPNG);
+  ['tech-input', 'inst-input'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => renderTrlCrlMatrix(document.getElementById('trl-crl-matrix-canvas')));
+  });
 }
 
 // ══════════════════════════════════════════════════════════
