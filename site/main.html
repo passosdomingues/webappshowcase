@@ -1,204 +1,240 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="description" content="Coleção de utilitários e projetos HTML interativos — Rafael Passos Domingues"/>
   <meta name="author" content="Rafael Passos Domingues"/>
-  <meta name="theme-color" content="#4f46e5"/>
+  <meta name="theme-color" content="#ffffff"/>
   <title>Simple Utility App Suite</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root{
-      --primary:#4f46e5;--primary-dark:#3730a3;--primary-light:#e0e7ff;
-      --accent:#f59e0b;--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
-      --border:#e2e8f0;--text:#1e293b;--text-2:#64748b;
-      --shadow-sm:0 1px 3px rgba(0,0,0,.08);
-      --shadow-md:0 4px 14px rgba(0,0,0,.10);
-      --shadow-lg:0 10px 32px rgba(0,0,0,.13);
-      --radius-sm:8px;--radius-md:14px;--radius-lg:20px;
-      --transition:.25s ease;
+      color-scheme:light;
+      --primary:#0969da;
+      --primary-hover:#0550ae;
+      --primary-soft:#eff6ff;
+      --bg:#f6f8fa;
+      --surface:#ffffff;
+      --surface-2:#f8fafc;
+      --border:#d8dee4;
+      --border-soft:#e8edf2;
+      --text:#1f2328;
+      --text-2:#57606a;
+      --text-3:#6e7781;
+      --ok:#1a7f37;
+      --ok-soft:#dafbe1;
+      --radius-sm:6px;
+      --radius-md:10px;
+      --shadow-xs:0 1px 2px rgba(31,35,40,.04);
+      --shadow-sm:0 3px 10px rgba(31,35,40,.06);
       --font:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    }
-    [data-theme=dark]{
-      --primary:#818cf8;--primary-dark:#6366f1;--primary-light:#1e1b4b;
-      --accent:#fbbf24;--bg:#0f172a;--surface:#1e293b;--surface-2:#162032;
-      --border:#334155;--text:#e2e8f0;--text-2:#94a3b8;
+      --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html{scroll-behavior:smooth}
-    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background var(--transition),color var(--transition)}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 
     /* Header */
-    header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:2.2rem 1.5rem 3.2rem;text-align:center;position:relative}
-    h1{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;letter-spacing:-.03em;margin-bottom:.35rem}
-    .subtitle{color:rgba(255,255,255,.82);font-size:1rem}
-    .header-controls{position:absolute;top:1rem;right:1.25rem;display:flex;gap:.5rem}
-    .icon-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:background var(--transition)}
-    .icon-btn:hover{background:rgba(255,255,255,.28)}
+    header{background:var(--surface);border-bottom:1px solid var(--border);padding:1.5rem 1.25rem}
+    .header-inner{max-width:1160px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:.85rem}
+    .brand-mark{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--primary-soft);border:1px solid #cce0ff;color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    h1{font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:700;letter-spacing:-.025em;line-height:1.15;color:var(--text)}
+    .subtitle{color:var(--text-2);font-size:.875rem;margin-top:.2rem}
+    .hero-stats{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+    .stat-item{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+    .stat-item strong{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--text)}
+    .stat-item span{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-top:.15rem}
+    .stat-sep{width:1px;height:28px;background:var(--border-soft)}
 
-    /* Controls card */
-    .controls{max-width:1100px;margin:-1.6rem auto 0;padding:1rem 1.25rem;background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);border:1px solid var(--border);display:flex;gap:.75rem;flex-wrap:wrap;position:relative;z-index:10}
-    .search-wrap{position:relative;flex:1;min-width:200px}
-    .search-wrap input{width:100%;padding:.65rem 2.2rem .65rem 2.5rem;border:1.5px solid var(--border);border-radius:50px;font-size:.95rem;font-family:var(--font);background:var(--surface-2);color:var(--text);transition:border-color var(--transition),box-shadow var(--transition)}
-    .search-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
-    .search-icon{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--text-2);font-size:.9rem;pointer-events:none}
-    .clear-btn{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-2);cursor:pointer;display:none;font-size:.85rem}
-    .search-wrap input:not(:placeholder-shown)~.clear-btn{display:block}
-    select{padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:50px;font-size:.9rem;font-family:var(--font);background:var(--surface-2);color:var(--text);cursor:pointer;transition:border-color var(--transition)}
+    /* Toolbar */
+    .toolbar{max-width:1160px;width:100%;margin:1.25rem auto 0;padding:0 1.25rem;display:flex;flex-direction:column;gap:.75rem}
+    .controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+    .search-wrap{position:relative;flex:1;min-width:220px}
+    .search-wrap input{width:100%;height:38px;padding:0 4.2rem 0 2.35rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.875rem;font-family:var(--font);background:var(--surface);color:var(--text);transition:border-color .15s,box-shadow .15s}
+    .search-wrap input::placeholder{color:var(--text-3)}
+    .search-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(9,105,218,.12)}
+    .search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--text-3);display:flex;pointer-events:none}
+    .search-kbd{position:absolute;right:.65rem;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:.68rem;color:var(--text-3);border:1px solid var(--border);border-radius:4px;padding:1px 5px;background:var(--surface-2);pointer-events:none}
+    .search-wrap input:not(:placeholder-shown)~.search-kbd{display:none}
+    .clear-btn{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-3);cursor:pointer;display:none;padding:4px;border-radius:4px}
+    .clear-btn:hover{color:var(--text);background:var(--bg)}
+    .search-wrap input:not(:placeholder-shown)~.clear-btn{display:flex}
+
+    select{height:38px;padding:0 .8rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.84rem;font-family:var(--font);background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .15s}
     select:focus{outline:none;border-color:var(--primary)}
 
-    /* Stats bar */
-    .stats-bar{max-width:1100px;margin:.9rem auto .2rem;padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;font-size:.83rem;color:var(--text-2);gap:.5rem;flex-wrap:wrap}
-    .bm25-badge{background:var(--primary-light);color:var(--primary);font-weight:600;padding:.15rem .55rem;border-radius:50px;font-size:.75rem}
+    .view-toggle{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden;height:38px}
+    .view-btn{border:0;background:transparent;color:var(--text-2);width:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s}
+    .view-btn+.view-btn{border-left:1px solid var(--border)}
+    .view-btn:hover{background:var(--bg);color:var(--text)}
+    .view-btn.active{background:var(--primary-soft);color:var(--primary)}
 
-    /* Container */
-    .container{max-width:1100px;margin:0 auto;padding:1.2rem 1.25rem 3rem;flex:1}
-
-    /* Category section */
-    .category-section{margin-bottom:2.5rem}
-    .category-title{font-size:1.1rem;font-weight:700;color:var(--text);margin:0 0 1rem;padding-bottom:.5rem;border-bottom:2px solid var(--primary);display:flex;align-items:center;gap:.5rem}
-    .cat-count{background:var(--primary-light);color:var(--primary);font-size:.75rem;font-weight:600;padding:.15rem .5rem;border-radius:50px}
-
-    /* Grid */
-    .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.1rem}
-
-    /* Card */
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);text-decoration:none;color:var(--text);display:flex;flex-direction:column;transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);overflow:hidden}
-    .card:hover,.card:focus{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--primary);outline:none}
-    .card:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-    .card-header{padding:1.1rem 1.1rem .6rem;display:flex;align-items:center;gap:.65rem}
-    .card-icon{font-size:2rem;user-select:none;line-height:1}
-    .card-title{font-weight:700;font-size:.97rem;color:var(--text);line-height:1.3}
-    .card-body{padding:.1rem 1.1rem 1.1rem;flex:1;display:flex;flex-direction:column;gap:.5rem}
-    .card-desc{font-size:.83rem;color:var(--text-2);line-height:1.4;flex:1}
-    mark{background:#fef08a;color:#713f12;border-radius:2px;padding:0 1px}
-    [data-theme=dark] mark{background:#854d0e;color:#fef08a}
-    .card-meta{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
-    .card-cat{background:var(--primary-light);color:var(--primary);padding:.18rem .55rem;border-radius:50px;font-weight:600;font-size:.73rem;white-space:nowrap}
-    .card-date{font-size:.72rem;color:var(--text-2)}
-    .score-bar{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--accent));opacity:.7;margin-top:.3rem;transition:width .3s}
-
-    /* SHA-512 fingerprint badge */
-    .card-fingerprint{
-      display:flex;align-items:center;gap:.3rem;
-      font-size:.68rem;color:var(--text-2);
-      font-family:'Courier New',monospace;
-      background:var(--surface-2);border:1px solid var(--border);
-      border-radius:6px;padding:.15rem .45rem;
-      cursor:pointer;transition:background var(--transition),color var(--transition);
-      user-select:none;
-    }
-    .card-fingerprint:hover{background:var(--primary-light);color:var(--primary)}
-    .card-fingerprint .fp-icon{font-size:.75rem;flex-shrink:0}
-    .card-size{font-size:.69rem;color:var(--text-2);font-weight:500}
-
-    /* Pill tabs for categories */
-    .pill-tabs{max-width:1100px;margin:.6rem auto .1rem;padding:0 1.25rem;
-      display:flex;gap:.4rem;flex-wrap:wrap;overflow-x:auto}
-    .pill{background:var(--surface);border:1.5px solid var(--border);color:var(--text-2);
-      padding:.3rem .8rem;border-radius:50px;font-size:.78rem;font-weight:600;
-      cursor:pointer;transition:all var(--transition);white-space:nowrap;flex-shrink:0}
-    .pill:hover{border-color:var(--primary);color:var(--primary)}
+    /* Category pills */
+    .pill-tabs{display:flex;gap:.35rem;flex-wrap:wrap}
+    .pill{background:var(--surface);border:1px solid var(--border);color:var(--text-2);padding:.28rem .7rem;border-radius:999px;font-size:.76rem;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:var(--font)}
+    .pill:hover{border-color:#8c959f;color:var(--text)}
     .pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
 
-    /* Hover glow per card */
-    .card:hover{box-shadow:0 8px 32px rgba(79,70,229,.18),var(--shadow-lg)}
+    /* Stats bar */
+    .stats-bar{display:flex;align-items:center;justify-content:space-between;font-size:.78rem;color:var(--text-2);gap:.5rem;flex-wrap:wrap;padding-top:.1rem}
+    .bm25-badge{font-family:var(--mono);background:var(--surface);border:1px solid var(--border);color:var(--text-2);font-weight:500;padding:.14rem .5rem;border-radius:4px;font-size:.7rem}
+
+    /* Main container */
+    .container{max-width:1160px;width:100%;margin:0 auto;padding:1.1rem 1.25rem 3rem;flex:1}
+
+    /* Category section */
+    .category-section{margin-bottom:2rem}
+    .category-title{font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin:0 0 .75rem;padding-bottom:.45rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem}
+    .cat-count{font-family:var(--mono);background:var(--surface);border:1px solid var(--border);color:var(--text-2);font-size:.69rem;font-weight:500;padding:.08rem .42rem;border-radius:999px}
+
+    /* Grid view */
+    .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(276px,1fr));gap:.85rem}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);text-decoration:none;color:var(--text);display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s,transform .15s;overflow:hidden;box-shadow:var(--shadow-xs)}
+    .card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow-sm)}
+    .card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+    .card-header{padding:.95rem 1rem .45rem;display:flex;align-items:flex-start;gap:.7rem}
+    .card-icon{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .card-title{font-weight:600;font-size:.92rem;color:var(--text);line-height:1.3;padding-top:.1rem}
+    .card-body{padding:0 1rem .95rem;flex:1;display:flex;flex-direction:column;gap:.55rem}
+    .card-desc{font-size:.81rem;color:var(--text-2);line-height:1.45;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    mark{background:#fff8c5;color:#1f2328;border-radius:2px;padding:0 2px}
+    .score-bar{height:2px;border-radius:1px;background:var(--primary);opacity:.7;transition:width .25s}
+    .card-meta{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;padding-top:.45rem;border-top:1px solid var(--border-soft)}
+    .card-cat{background:var(--bg);border:1px solid var(--border-soft);color:var(--text-2);padding:.12rem .48rem;border-radius:4px;font-weight:500;font-size:.7rem;white-space:nowrap}
+    .card-info{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.68rem;color:var(--text-3)}
+
+    /* SHA-512 fingerprint */
+    .card-fingerprint{display:inline-flex;align-items:center;gap:.35rem;font-size:.66rem;color:var(--text-3);font-family:var(--mono);background:var(--surface-2);border:1px solid var(--border-soft);border-radius:4px;padding:.18rem .42rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;align-self:flex-start}
+    .card-fingerprint:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+    .card-fingerprint.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+    .card-fingerprint svg{width:11px;height:11px;flex-shrink:0}
+
+    /* List view (Doxygen-style index) */
+    body.view-list .cards-grid{display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
+    body.view-list .card{flex-direction:row;align-items:center;border:0;border-bottom:1px solid var(--border-soft);border-radius:0;box-shadow:none;padding:.55rem .9rem;gap:.75rem}
+    body.view-list .card:last-child{border-bottom:0}
+    body.view-list .card:hover{transform:none;background:var(--surface-2);box-shadow:none}
+    body.view-list .card-header{padding:0;min-width:240px;max-width:300px;align-items:center}
+    body.view-list .card-icon{width:28px;height:28px}
+    body.view-list .card-title{font-size:.86rem;padding-top:0}
+    body.view-list .card-body{padding:0;flex-direction:row;align-items:center;gap:1rem;min-width:0}
+    body.view-list .card-desc{-webkit-line-clamp:1;font-size:.79rem;min-width:0}
+    body.view-list .card-meta{border-top:0;padding-top:0;flex-shrink:0;gap:.6rem}
+    body.view-list .card-fingerprint{display:none}
+    body.view-list .score-bar{display:none}
 
     /* No results */
-    .no-results{text-align:center;padding:4rem 1rem;color:var(--text-2)}
-    .no-results svg{margin-bottom:1rem;opacity:.35}
+    .no-results{text-align:center;padding:4rem 1rem;color:var(--text-2);background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-md)}
+    .no-results svg{margin-bottom:.75rem;color:var(--text-3)}
 
     /* Back to top */
-    #btt{position:fixed;bottom:1.75rem;right:1.75rem;width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;border:none;cursor:pointer;font-size:1.3rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md);opacity:0;visibility:hidden;transition:all var(--transition)}
+    #btt{position:fixed;bottom:1.5rem;right:1.5rem;width:38px;height:38px;border-radius:var(--radius-sm);background:var(--surface);color:var(--text);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);opacity:0;visibility:hidden;transition:all .15s}
     #btt.show{opacity:1;visibility:visible}
-    #btt:hover{background:var(--primary-dark);transform:translateY(-3px)}
+    #btt:hover{border-color:var(--primary);color:var(--primary)}
 
     /* Footer */
-    footer{background:var(--surface);border-top:1px solid var(--border);text-align:center;padding:1.25rem;font-size:.82rem;color:var(--text-2)}
-    footer a{color:var(--primary);text-decoration:none}
-
-    /* SR-only */
-    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    footer{background:var(--surface);border-top:1px solid var(--border);text-align:center;padding:1rem 1.25rem;font-size:.78rem;color:var(--text-3)}
+    footer a{color:var(--primary);text-decoration:none;font-weight:500}
+    footer a:hover{text-decoration:underline}
 
     @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
-    @media(max-width:640px){
-      header{padding:1.75rem 1rem 2.8rem}
-      .controls{flex-direction:column}
-      .header-controls{top:.75rem;right:.75rem}
+    @media(max-width:720px){
+      .header-inner{align-items:flex-start}
+      .stat-item{align-items:flex-start}
+      .stat-sep{display:none}
+      body.view-list .card{flex-direction:column;align-items:flex-start;gap:.35rem}
+      body.view-list .card-header{max-width:none;min-width:0}
+      body.view-list .card-body{flex-direction:column;align-items:flex-start;gap:.35rem;width:100%}
     }
   </style>
 </head>
 <body>
 <header>
-  <div class="header-controls">
-    <button class="icon-btn" id="darkToggle" aria-pressed="false" aria-label="Alternar modo escuro">🌙</button>
-  </div>
-  <h1>🚀 Simple Utility App Suite</h1>
-  <p class="subtitle">Vitrine tecnológica de Rafael Passos Domingues</p>
-  <div class="hero-stats" id="heroStats" style="display:flex;gap:1.8rem;justify-content:center;margin-top:1.1rem;flex-wrap:wrap">
-    <div style="text-align:center">
-      <div style="font-size:1.8rem;font-weight:800" id="countProjects">—</div>
-      <div style="font-size:.78rem;opacity:.8">projetos</div>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <div>
+        <h1>Simple Utility App Suite</h1>
+        <p class="subtitle">Vitrine técnica de utilitários HTML independentes — Rafael Passos Domingues</p>
+      </div>
     </div>
-    <div style="text-align:center">
-      <div style="font-size:1.8rem;font-weight:800" id="countCategories">—</div>
-      <div style="font-size:.78rem;opacity:.8">categorias</div>
-    </div>
-    <div style="text-align:center">
-      <div style="font-size:1.8rem;font-weight:800" id="buildDate">—</div>
-      <div style="font-size:.78rem;opacity:.8">build</div>
+    <div class="hero-stats" id="heroStats">
+      <div class="stat-item"><strong id="countProjects">—</strong><span>projetos</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong id="countCategories">—</strong><span>categorias</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong id="buildDate">—</strong><span>build</span></div>
     </div>
   </div>
 </header>
 
-<div class="controls">
-  <div class="search-wrap" role="search">
-    <span class="search-icon" aria-hidden="true">🔍</span>
-    <input type="search" id="searchInput" placeholder="Buscar projetos… (Okapi BM25)" aria-label="Buscar projetos">
-    <button class="clear-btn" id="clearSearch" aria-label="Limpar busca">✕</button>
+<div class="toolbar">
+  <div class="controls">
+    <div class="search-wrap" role="search">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input type="search" id="searchInput" placeholder="Buscar projetos por título, descrição ou categoria…" aria-label="Buscar projetos">
+      <kbd class="search-kbd">/</kbd>
+      <button class="clear-btn" id="clearSearch" aria-label="Limpar busca">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <select id="sortSelect" aria-label="Ordenar por">
+      <option value="relevance">Relevância (BM25)</option>
+      <option value="date">Mais recentes</option>
+      <option value="name">Nome (A–Z)</option>
+      <option value="size">Tamanho</option>
+    </select>
+    <div class="view-toggle" role="group" aria-label="Modo de visualização">
+      <button class="view-btn active" id="viewGrid" title="Grade" aria-label="Visualizar em grade">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </button>
+      <button class="view-btn" id="viewList" title="Lista" aria-label="Visualizar em lista">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
   </div>
-  <select id="sortSelect" aria-label="Ordenar por">
-    <option value="relevance">Relevância BM25</option>
-    <option value="date">Data de modificação</option>
-    <option value="name">Nome A→Z</option>
-    <option value="size">Tamanho</option>
-  </select>
-</div>
-
-<div class="pill-tabs" id="pillTabs" role="tablist" aria-label="Filtrar por categoria">
-  <button class="pill active" data-cat="" role="tab" aria-selected="true">Todos</button>
-</div>
-
-<div class="stats-bar" id="statsBar" aria-live="polite">
-  <span id="statsText"></span>
-  <span class="bm25-badge">Okapi BM25</span>
+  <div class="pill-tabs" id="pillTabs" role="tablist" aria-label="Filtrar por categoria">
+    <button class="pill active" data-cat="" role="tab" aria-selected="true">Todos</button>
+  </div>
+  <div class="stats-bar" id="statsBar" aria-live="polite">
+    <span id="statsText"></span>
+    <span class="bm25-badge">Okapi BM25</span>
+  </div>
 </div>
 
 <main class="container" id="projectsContainer" aria-label="Projetos"></main>
 
-<button id="btt" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
+<button id="btt" aria-label="Voltar ao topo" title="Voltar ao topo">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
 
 <footer>
-  <p>© 2026 <a href="https://github.com/passosdomingues" target="_blank" rel="noopener">Rafael Passos Domingues</a> — Simple Utility App Suite</p>
+  <p>2026 <a href="https://github.com/passosdomingues" target="_blank" rel="noopener noreferrer">Rafael Passos Domingues</a> · Simple Utility App Suite</p>
 </footer>
 
 <script>
   const BASE_URL = 'https://passosdomingues.github.io/webappshowcase/site';
+  const ICONS = {"plane": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/></svg>", "doc": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><path d=\"M8 13h8M8 17h5\"/></svg>", "bus": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"14\" rx=\"2\"/><path d=\"M4 11h16M8 17v3M16 17v3M8 14h.01M16 14h.01\"/></svg>", "health": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/></svg>", "paw": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"4\" r=\"2\"/><circle cx=\"18\" cy=\"8\" r=\"2\"/><circle cx=\"20\" cy=\"16\" r=\"2\"/><path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\"/></svg>", "bolt": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 2 3 14h9l-1 8 10-12h-9l1-8z\"/></svg>", "cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"21\" r=\"1\"/><circle cx=\"20\" cy=\"21\" r=\"1\"/><path d=\"M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6\"/></svg>", "leaf": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/></svg>", "qr": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M14 14h3v3h-3zM20 14v.01M20 20h.01M17 20h.01\"/></svg>", "car": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 17H3v-5l2-5h14l2 5v5h-2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/></svg>", "shield": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/></svg>", "radio": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.2 19.1 19.1\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></svg>", "chart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v18h18\"/><path d=\"m19 9-5 5-4-4-3 3\"/></svg>", "dna": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 15c6.667-6 13.333 0 20-6M9 22c1.798-1.998 2.518-3.995 2.807-5.993M15 2c-1.798 1.998-2.518 3.995-2.807 5.993\"/><path d=\"m17 6-2.5-2.5M14 8l-1-1M7 18l2.5 2.5M3.5 14.5l.5.5M20 9l.5.5M6.5 12.5l1 1M16.5 10.5l1 1M10 16l1.5 1.5\"/></svg>", "orbit": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg>", "cpu": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/><path d=\"M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3\"/></svg>", "cube": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"m3.27 6.96 8.73 5.05 8.73-5.05M12 22.08V12\"/></svg>", "code": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"16 18 22 12 16 6\"/><polyline points=\"8 6 2 12 8 18\"/></svg>", "film": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg>", "scale": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2\"/></svg>", "calendar": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/></svg>", "map": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6\"/><line x1=\"8\" y1=\"2\" x2=\"8\" y2=\"18\"/><line x1=\"16\" y1=\"6\" x2=\"16\" y2=\"22\"/></svg>", "compass": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/></svg>", "layers": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/></svg>", "mic": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2M12 19v3\"/></svg>", "list": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"8\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"8\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"8\" y1=\"18\" x2=\"21\" y2=\"18\"/><line x1=\"3\" y1=\"6\" x2=\"3.01\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"3.01\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"3.01\" y2=\"18\"/></svg>", "box": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5M12 22V12\"/></svg>", "gem": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"6 3 18 3 22 9 12 22 2 9\"/><path d=\"M2 9h20M12 22 8 9l4-6 4 6-4 13z\"/></svg>", "app": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>"};
   const projects = [
   {
     "id": "3DPrintScultor",
     "title": "3D Print Scultor",
     "description": "Clique para visualizar este projeto.",
     "category": "Outros",
-    "icon": "🖨️",
+    "icon": "cube",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/3DPrintScultor.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "711724f3785f1148",
-    "sha512": "711724f3785f114813eb41a95f672fa91aca202608a6f1b4b8c59cf89826b3a1097f478906b32870acaba898b455e89efc87d5a5a2c5330ed3f5cb9a857de6cb",
+    "mtime": 1798674592,
+    "sha512Short": "4947d0197d9c538c",
+    "sha512": "4947d0197d9c538cf121b46efa3133b110efe4fa07cd87f7dd0f38b50fd62949636d02fbec6aed11f5ae09f3523e75267902dec89d81ebfed005a1478230b4f1",
     "size": "72KB"
   },
   {
@@ -206,12 +242,12 @@
     "title": "CERNE: A Última Semente",
     "description": "Jogo interativo para restaurar as 29 práticas de incubação e conquistar o CERNE 4.",
     "category": "Outros",
-    "icon": "🏛️🤖",
+    "icon": "leaf",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/CERNE_ A Última Semente.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "fad90cef0d20d0b2",
-    "sha512": "fad90cef0d20d0b2a9d19a96d7412337f75488a869d5a6f937e566d2ebc3cd33482233d8f6920893dfe24b7b620ba7c60192bfbd20e56ca8d62731985ac74265",
+    "mtime": 1798674592,
+    "sha512Short": "0938b51a37c64027",
+    "sha512": "0938b51a37c6402772cac2f2f98992998e794086efcb9a390f093a4eea5dbb99a5dbb7fb26159f2252fb47ecf8b319a936564be3e0acad66f878509c00d08bc4",
     "size": "33KB"
   },
   {
@@ -219,25 +255,25 @@
     "title": "Generative Path Laser CO2 CAM",
     "description": "Clique para visualizar este projeto.",
     "category": "Outros",
-    "icon": "🖨️",
+    "icon": "cube",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/CNCImageConversor.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "f157ca8c31a8e8d5",
-    "sha512": "f157ca8c31a8e8d58d61d766eb46d8181a231e7fc1ba694c6b24ae8cc60212fd133db660adde71647557936dee3bfbe615386884854111a8614051080207f17f",
-    "size": "120KB"
+    "mtime": 1798674592,
+    "sha512Short": "142fd41fb7b19183",
+    "sha512": "142fd41fb7b191839ef4c1480ba1235b388a348e3c2cdbe837100d599ecdf0d63dba69ccc3aec78c284168b19ff6f82f7b75ac835b94db2ab1f45bac7489e2de",
+    "size": "121KB"
   },
   {
     "id": "InnovaLens",
     "title": "InnovaLens | Decodificador Semântico de Patentes",
     "description": "Cole o resumo (abstract) ou a descrição da patente abaixo para análise.",
     "category": "Outros",
-    "icon": "🔭",
+    "icon": "compass",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/InnovaLens.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "30d71c5eb303c12b",
-    "sha512": "30d71c5eb303c12b6a69a917c19b31869d26ae669480923428b49bc7b84ab6b2cf31e6211ed4fe99196aafba20d8c21023491713fc719f371869fd028fd045a4",
+    "mtime": 1798674592,
+    "sha512Short": "d3363a4faa8e7a42",
+    "sha512": "d3363a4faa8e7a420ececd31ced1c4de5a0acb6928449ec685b8cc7914060225d4cec9cc1bae84c3e600172135e0a72124ed0fa878bb7fc6e8600518d75aa34f",
     "size": "77KB"
   },
   {
@@ -245,12 +281,12 @@
     "title": "Aula de Algoritmos - Controle de Estoque",
     "description": "Aula Prática - Controle de Estoque",
     "category": "Outros",
-    "icon": "🧬",
+    "icon": "dna",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/algoritmos.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "88c94d677fab8f9c",
-    "sha512": "88c94d677fab8f9c873a6870e388e68ffdb420cc749951ecd8ec08fddb7cf6d28224b35d9258254036c35dd56f053b9c339f0562fcabc1a11ad851333db03cef",
+    "mtime": 1798674592,
+    "sha512Short": "aa7c6683ef48cdbb",
+    "sha512": "aa7c6683ef48cdbbfa2feb903e7a277ac5661773f57d0dcf02fa598f06098430daa595df2546e7d956c1fced99a955bd0d717610ac420a909c0cdb3b990fe004",
     "size": "87KB"
   },
   {
@@ -258,25 +294,25 @@
     "title": "BarberAI",
     "description": "Sistema de agendamento premium para Barbearia - Corte de cabelo, barba e serviços completos",
     "category": "Outros",
-    "icon": "💈",
+    "icon": "layers",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/barber.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "63c2a8a0ed8c9530",
-    "sha512": "63c2a8a0ed8c953079ca3103e3944b2f2c02ef38ea795b540930978891cb59a9dbeae08a5b45ca8f5084850567333d4485b717a40ed8009af3ca3b7c3a7c2b4c",
-    "size": "62KB"
+    "mtime": 1798674592,
+    "sha512Short": "319fd74a4601345a",
+    "sha512": "319fd74a4601345a7a5680b8a3ed35a856fd5ff018d9e86233403a8bfb1b251c50506535589afac79c1869a7be9697ae8eb02360d279e380d7aeddd4b18d661b",
+    "size": "63KB"
   },
   {
     "id": "blueParking",
     "title": "VagAI",
     "description": "Clique em uma vaga no mapa para registrar um veículo estacionado",
     "category": "Outros",
-    "icon": "🅿️",
+    "icon": "car",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/blueParking.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "ae261c24c85f64b5",
-    "sha512": "ae261c24c85f64b52f51b5a06215443851d176b1917087f7b5b59e5c007301dd4f1a534c66a61f421c06b20a5b7cdc6397f75fa8b8ca7d1959d11ee0cfa59c53",
+    "mtime": 1798674592,
+    "sha512Short": "2dc9e4fa65761279",
+    "sha512": "2dc9e4fa6576127978e8e957a95c0f0ae0a7e2d26592ec1c11ed681a5692e2b74bb9a7ebe56a5040f0383e3d5505605187c4628299055732222e26d77d3b45e9",
     "size": "41KB"
   },
   {
@@ -284,12 +320,12 @@
     "title": "BrailleTouch - Conversor com Feedback Tátil",
     "description": "Passe o dedo sobre os caracteres em Braille para sentir diferentes vibrações. Cada letra tem um padrão de vibração ún…",
     "category": "Outros",
-    "icon": "👆♿",
+    "icon": "cpu",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/brailleTouch.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "0f2460c8d69c28f9",
-    "sha512": "0f2460c8d69c28f9bc107dba860f8ad71f0e381d725d250991635e982ea555b722c06fd8dea801493ef35e4abec36c99398bd2ab013e0a3a1bd949f7e9f84207",
+    "mtime": 1798674592,
+    "sha512Short": "03c20a4cf9c3122e",
+    "sha512": "03c20a4cf9c3122e1cebe997dd6158cdc378f47cba572791185a1358d756c3444e053b3172fa2c59335c770e399b5d76407e7e7ab514673058f62d0574d7659a",
     "size": "41KB"
   },
   {
@@ -297,64 +333,64 @@
     "title": "TransitAI — Ônibus Alfenas/MG",
     "description": "TransitAI — Horários e próximos ônibus do transporte coletivo de Alfenas-MG. Veja em tempo real quando passa o próximo ônibus na sua parada.",
     "category": "Outros",
-    "icon": "🔎🚌",
+    "icon": "bus",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/busHour.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "0edb4d9843fca28c",
-    "sha512": "0edb4d9843fca28cc23764f3c50262014378999ea426fb9632a06419c62c49438ccf1e501e16b42037e68472a4666eac29f93711cef768073919b85435af2daa",
-    "size": "72KB"
+    "mtime": 1798674592,
+    "sha512Short": "e3f0e4f411f5946e",
+    "sha512": "e3f0e4f411f5946efc3427e1b31fd6e638e7ad6b884895e648ce76a9bd920f279168dad4f48f42898bddd5e91aa77bac0ea458706ee8ac0f645e25da8582c441",
+    "size": "73KB"
   },
   {
     "id": "buscaContextoPDFs",
     "title": "Context Hunter — Caçador de Contexto PDF",
     "description": "Context Hunter — Caçador de Contexto PDF com busca inteligente Okapi BM25, autocomplete, realce e hash SHA-512.",
     "category": "Outros",
-    "icon": "🔎📄",
+    "icon": "doc",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/buscaContextoPDFs.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "b9fb7efaf731fccd",
-    "sha512": "b9fb7efaf731fccd1592669a43b0af1300931044f2b504b41e30470cf3bc482b13767e50f8bbe5337bdd1f9ebe333b874a9f148387484fb9c194abb5841bfdfe",
-    "size": "50KB"
+    "mtime": 1798674592,
+    "sha512Short": "76d711b114b237d1",
+    "sha512": "76d711b114b237d1fe44e8703c0f5ffd0165a61d63d20a6ec1f42e02c7f9a365287a6d7228541b5005502970f9b5465f58f1bc5c2bf05bcb4b344e40c8d9c97d",
+    "size": "51KB"
   },
   {
     "id": "calculadora_trl_crl",
     "title": "Calculadora TRL / CRL — Maturidade Tecnológica e Comercial",
     "description": "Ferramenta de avaliação multidimensional de maturidade (TRL/CRL). Diagnóstico local BM25, gráfico de radar exportável e conformidade LGPD.",
     "category": "Outros",
-    "icon": "🧑‍💻",
+    "icon": "chart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/calculadora_trl_crl.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "eadd68e1c01e6b8f",
-    "sha512": "eadd68e1c01e6b8f757b1e9bb5f15fa494870fb9e0fc3b3c815c93dc19192953a030580ddf359d8ee2604e8560fc2e43a0234cce4cc8aafaf21e9e3a0c49b815",
+    "mtime": 1798674592,
+    "sha512Short": "8a67a70ebe51a0a5",
+    "sha512": "8a67a70ebe51a0a5c26459a7539a12961b76d1e02bd14ff502637bd3bf8280e1f5338fc104acf9e7593caabe0b132505a896f50883f558af0434f76620ad2f6e",
     "size": "114KB"
   },
   {
     "id": "comandaDigital",
     "title": "ComandAI",
-    "description": "Clique para visualizar este projeto.",
+    "description": "Índice ) --> Confirmação LGPD",
     "category": "Outros",
-    "icon": "🍢",
+    "icon": "cart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/comandaDigital.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "27784f7bad2cadb3",
-    "sha512": "27784f7bad2cadb38fe466d06831b6c08b06b6f4c6542c0c6ddfdbde220cffcc307d68f59d728ced61f62946b727c8aff2f40497fbd8e728c1b5d75614e7dd78",
+    "mtime": 1798674592,
+    "sha512Short": "9ef09b8d29de7a18",
+    "sha512": "9ef09b8d29de7a18a4bdee16a7bb6a70e62f6628bf96771dd6eb13e81ce15f9c91b1fc49fd00dc156b5a813b905d32a64606cca82774ddd7e367ddae067354ac",
     "size": "29KB"
   },
   {
     "id": "confereListaSupermercado",
     "title": "ConfereAI",
-    "description": "Clique para visualizar este projeto.",
+    "description": "Índice ) --> Confirmação LGPD",
     "category": "Outros",
-    "icon": "🛒",
+    "icon": "cart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/confereListaSupermercado.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "b62cce6129af79b1",
-    "sha512": "b62cce6129af79b1010f8b8e2bfd8cd509a463f4a3a09afb2b3ea2cde49df7570743bde235038d39892688f8d1aa9e76ca9896d836d8105260ac3e28a4478b8a",
+    "mtime": 1798674592,
+    "sha512Short": "bdcec1b218147ecc",
+    "sha512": "bdcec1b218147ecc96dbb256c8c06d7496251a45046b592eca962ff36c6a472f22d63e49ec12a607fc35a7f4176203f763abc532d4fca3f55b6fcd71cd8fc130",
     "size": "45KB"
   },
   {
@@ -362,12 +398,12 @@
     "title": "CRAS ODS - Sistema de Visitas Domiciliares",
     "description": "Fama-MG | Alinhado aos Objetivos de Desenvolvimento Sustentável",
     "category": "Outros",
-    "icon": "🩺",
+    "icon": "health",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/cras.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "e522aef155f3cb73",
-    "sha512": "e522aef155f3cb73dbbaaa69da29d92bd00357ad73783a6e5b20064843d24ddfa9b953255a268d6c84062136a5e2765ad72b1dd1152bf74624e24cb189ef4a5f",
+    "mtime": 1798674592,
+    "sha512Short": "ce8a180ce210195b",
+    "sha512": "ce8a180ce210195ba8813b225cbe75dd8ee0a78787b5ed11e362a354f9377bf2015fa588071efc07fd7c71b57b7f50ca4c4119447dfefab5ccaffa4f459276aa",
     "size": "161KB"
   },
   {
@@ -375,12 +411,12 @@
     "title": "DengueAI",
     "description": "Clique no mapa para registrar focos de dengue encontrados",
     "category": "Outros",
-    "icon": "🦟",
+    "icon": "health",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/dengueZero.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "2d831927f12e21b5",
-    "sha512": "2d831927f12e21b5390f34ae2f8cb9034ce2dbdee77ab0191065a39d8795656b1b36470c4379e7bcd2829fbdfa7aeca2bcd6f65c1b244d69c37f1871b07df259",
+    "mtime": 1798674592,
+    "sha512Short": "2ddd1b5d1e781bd6",
+    "sha512": "2ddd1b5d1e781bd6bfa3aa05040b46d1a5bc719d72e86cdd0dc1a5f21403c976d9494dd16fae81fa187bf77a31047c611cc88a0e337299ce50fdd00f716304a4",
     "size": "30KB"
   },
   {
@@ -388,12 +424,12 @@
     "title": "DentAI - Sistema Odontológico",
     "description": "Clique para visualizar este projeto.",
     "category": "Outros",
-    "icon": "🦷",
+    "icon": "health",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/dentaLog.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "2cf240f78eff4166",
-    "sha512": "2cf240f78eff4166e31a6968ac14f6a194e1959445bb2c3008c9e0da5757619c8e946ed29a115fcaf82047712a903d9bfa7040a8620030fe0e59ab212f261a5b",
+    "mtime": 1798674592,
+    "sha512Short": "6ee1f562ec378d61",
+    "sha512": "6ee1f562ec378d61779d8a1f30adf35fbc7ee760f5c5d0d52caacf3455377fadc93d3cac7cada80ae7c42d7e2cd2e56db3ae263f98a86c96488f131931cc12e9",
     "size": "134KB"
   },
   {
@@ -401,12 +437,12 @@
     "title": "Dev Horizons",
     "description": "This tool provides a personalized recommendation to guide your tech career choices, analyzing your profile against da…",
     "category": "Outros",
-    "icon": "💻",
+    "icon": "code",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/devHorizons.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "27546194578c2ebc",
-    "sha512": "27546194578c2ebce80530db17638720cf4abd6eb0bd343b6c180ac80ae6661fbd18cf266c9473d8a20871f0b7d12b798af22a48afebdc6405ddc52621f98b41",
+    "mtime": 1798674592,
+    "sha512Short": "bbce331b7d8a2b41",
+    "sha512": "bbce331b7d8a2b41ee8dcc73aa797b45041d2aaa7502080c54426b1d83b810796d19aca6fc64dc4a705ba008c53aac340fcf5e81c359ef7725166a75d88c497e",
     "size": "90KB"
   },
   {
@@ -414,12 +450,12 @@
     "title": "DogNB",
     "description": "0 dias de hospedagem",
     "category": "Outros",
-    "icon": "🐶",
+    "icon": "paw",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/dogGuest.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "643d1d7a73899074",
-    "sha512": "643d1d7a738990743b7499033ecf77cf9aba92ba8af390c6c930122f0351e5fec24dfa8c671c5798badb89bfcd0445197b4b82b108a1f175a019023bedec8b00",
+    "mtime": 1798674592,
+    "sha512Short": "ed15239131dae93b",
+    "sha512": "ed15239131dae93b5031176e03c0c131615acba2d5952118a2cc8be4999755bbfe42ce6f0406c7cfa22ae4023e3d70967696e471c690b12fe2cbce912b672d55",
     "size": "20KB"
   },
   {
@@ -427,25 +463,25 @@
     "title": "EncomendUAI",
     "description": "Monte seu carrinho com as melhores iguarias mineiras",
     "category": "Outros",
-    "icon": "🍞🧀",
+    "icon": "cart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/encomendUAI.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "35d27a292617f714",
-    "sha512": "35d27a292617f7148a011f77972bdf75d544b7d1df10ed9dd6927b952bf0036439a9b7efea892b46be7b6cc90d8fbe17ceff98b7f79b387701589e3cf1515008",
-    "size": "110KB"
+    "mtime": 1798674592,
+    "sha512Short": "fcf85d300a0b2912",
+    "sha512": "fcf85d300a0b291271b018fc75280d5332aa9d58658ffb147be75a6507dc8c80b4e9d0014ee813b2e2c887855dc4fc08ef77966fc0a2bb5e2e2b806c6991c64f",
+    "size": "111KB"
   },
   {
     "id": "essenceExtractor",
     "title": "Essence Extractor Pro - Briefing Atômico para Websites",
     "description": "Um briefing atômico para materializar o seu projeto web.",
     "category": "Outros",
-    "icon": "💎",
+    "icon": "gem",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/essenceExtractor.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "8771616ab6a5c1ec",
-    "sha512": "8771616ab6a5c1ec0cd9d79b86ee859a952effc3815a58a2479c1a4cfa7ced2d7fff79d11ca25a976720fee5a4a1321ec7295f566f90e2d50fc8a73e5a6b4633",
+    "mtime": 1798674592,
+    "sha512Short": "89ca35fc42213a1a",
+    "sha512": "89ca35fc42213a1a3989f2ccd45615cbe67da9e89ea1e1bcccf33f332a70033a905402e088ca588851f69608a242c51fa6f7c10254af7026a9f044d9556250d2",
     "size": "117KB"
   },
   {
@@ -453,38 +489,38 @@
     "title": "ESSENCE MATCH - Classificador Comportamental PMBOK 7 & Belbin",
     "description": "Escolha como você quer salvar ou compartilhar seu perfil de essência.",
     "category": "Outros",
-    "icon": "💎",
+    "icon": "gem",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/essenceMatch.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "aa048828f8332717",
-    "sha512": "aa048828f83327173acb9f1865e71e378f6f145f9e80ebc0ce3bacab6d1cd88778f57bb2500d82d1eceb9bb44e292ba1723b4b7f13e0744fc961b205b278e1f6",
+    "mtime": 1798674592,
+    "sha512Short": "030e083aed116bb0",
+    "sha512": "030e083aed116bb0f38d4212f58fa9cb827356c8a469616b6fc58b2fedd1ecb3676bb30e1d9a8ddea60ca55e5abec06d70d8055d0d686060a42b0dc0e02f48c4",
     "size": "125KB"
   },
   {
     "id": "fitMotivation",
     "title": "FitMotivation+",
-    "description": "Clique para visualizar este projeto.",
+    "description": "Índice ) --> Confirmação LGPD",
     "category": "Outros",
-    "icon": "🏋️",
+    "icon": "health",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/fitMotivation.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "b69ad11b10a10343",
-    "sha512": "b69ad11b10a10343152a65714d06eb1ad1951a38cb57fa13954e15efab01802bfbd0bebca0bd4ce2651b295ea489252d5bb53372f2c41a9f334ff8921e76b37a",
-    "size": "63KB"
+    "mtime": 1798674592,
+    "sha512Short": "2e87ced617f2163b",
+    "sha512": "2e87ced617f2163be32003c9a48471edda26898164916ce19f315377f425f6449d884ecc2091aee67e7d9ad55dac8616a11fffbdfbe3f0b7df927deb2d44cdb1",
+    "size": "64KB"
   },
   {
     "id": "genoma",
     "title": "G.E.N.O.M.A. | Arquitetura Bio-Computacional",
     "description": "A Programação Dinâmica constrói uma matriz avaliando todo o subespaço genético. A fórmula de Needleman-Wunsch define …",
     "category": "Outros",
-    "icon": "🧬",
+    "icon": "dna",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/genoma.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "e44eb2d6f55e4a03",
-    "sha512": "e44eb2d6f55e4a03600e44598d3b9b70cb1832d2ee5e528be7cecd7fadd465fcaef1137c029feb0371ff6696a818a5c580c9a45e32c27c34365a1a0e2ef1851e",
+    "mtime": 1798674592,
+    "sha512Short": "f6c87cc2ad80d50e",
+    "sha512": "f6c87cc2ad80d50e3722dc8cb755ca89d139c3d34e8ad8f6f8034a6f2aebb7287d83f594070986177a075548e307ed2343cda6424af7954c4d6ba14d73da078e",
     "size": "28KB"
   },
   {
@@ -492,12 +528,12 @@
     "title": "Invitation Strategic Generator",
     "description": "A tool for creating event drafts by combining multidisciplinary themes.",
     "category": "Outros",
-    "icon": "🎉",
+    "icon": "calendar",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/geraConviteEstrategico.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "64ac389347be8b80",
-    "sha512": "64ac389347be8b803a8682d65dbca23fe88b633abf5ceefae351e685ce4bc89c89b811418b3ce4b7473c421eeb74ece77b5a389ebb9e49ebd807776bd1730856",
+    "mtime": 1798674592,
+    "sha512Short": "da694d1a41598f06",
+    "sha512": "da694d1a41598f06eb61db29cc2de871216d24b343545154d76516687ea00616738659b68dc7f0a63a7254200f0170053559eb0d0181ceefc5bf0cba99482c96",
     "size": "38KB"
   },
   {
@@ -505,12 +541,12 @@
     "title": "Comandos Git - Busca Inteligente",
     "description": "Encontre rapidamente os comandos Git mais relevantes com nossa busca inteligente que pesquisa tanto pelos comandos qu…",
     "category": "Outros",
-    "icon": "💻",
+    "icon": "code",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/gitCommands.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "962dfc77451690ab",
-    "sha512": "962dfc77451690abbf565a270edfde4a218a3a25fb38778abe88395b70b743fb02971a8e348f3d91d0f496552779c2f34c115b72b8387d441d06e2ebf960fb27",
+    "mtime": 1798674592,
+    "sha512Short": "5ebe0cc9e91cb24a",
+    "sha512": "5ebe0cc9e91cb24a67d2a701debb13f0b22f50cabade9cdf8ffdbbd73edf0be1e579ed860b5590f573fe5034d6937c1680c0ae426a2a484cbe4bf76c577ce79f",
     "size": "64KB"
   },
   {
@@ -518,12 +554,12 @@
     "title": "Guia IRPF 2025 - Seu Assistente Pessoal",
     "description": "Detalhes Técnicos: Utilizamos localStorage do navegador para armazenar suas respostas. Esses dados são criptografados…",
     "category": "Outros",
-    "icon": "🤖",
+    "icon": "doc",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/guiaImpostoRenda.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "be8248868f6b1067",
-    "sha512": "be8248868f6b10675256fa24c238f64b8ea4adf1b26deb5c813e49d23615cb9b0f6cd01c63359c076e18b6bc41ee8aed315394b4b1891e38ace88bdbe1ca2c89",
+    "mtime": 1798674592,
+    "sha512Short": "c0ae813132473ba0",
+    "sha512": "c0ae813132473ba0875926841a52a951fa63d3a342e8da9d3c163e7bcbf5c6c691e68f45186f7ee706b6522d897988db6401c1e28c8ac03764310d407c2a2769",
     "size": "92KB"
   },
   {
@@ -531,25 +567,25 @@
     "title": "InvestAI - Avaliação Completa para Startups",
     "description": "Comece nos contando um pouco sobre sua startup. Essas informações nos ajudarão a criar uma análise personalizada e re…",
     "category": "Outros",
-    "icon": "📈",
+    "icon": "chart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/investAI.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "9dbef7f0042ada04",
-    "sha512": "9dbef7f0042ada04ac495d4b33be59dce9ab383fafaf7c2c92b197d11cd35727815190e650e635842e89c06a9e04f11dd673250a855339b217835ccfacd27b6e",
-    "size": "173KB"
+    "mtime": 1798674592,
+    "sha512Short": "a4caa02a1dfadc47",
+    "sha512": "a4caa02a1dfadc47269a884eb1d44d2547d21fdcfc9d045a39104f5fc005f95fcaffa3ad6ce5e829634ccb8facec8c7de746b936a07c5fce8df1f5c134b1d7e7",
+    "size": "174KB"
   },
   {
     "id": "jurisCopilot",
     "title": "JurisCopilot - Assistente Jurídico",
     "description": "Assistente jurídico para cálculos penais e análise de provas",
     "category": "Outros",
-    "icon": "⚖️",
+    "icon": "scale",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/jurisCopilot.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "c272702b1770be81",
-    "sha512": "c272702b1770be81c41764312b659581b8db71ae09084a50df0c67fba27cd74d96bdfe765e3f437d6634e313efa96affa78fe397aaec85fba5c7776e13208054",
+    "mtime": 1798674592,
+    "sha512Short": "fe2a88d0b21df737",
+    "sha512": "fe2a88d0b21df737841faf925d6626cdeb4221199f3766ac43776f04c394fc63527bd75594a558847c581f88e65dc90d9930c57fff7b88b8ee6f7f14e6bd0469",
     "size": "86KB"
   },
   {
@@ -557,12 +593,12 @@
     "title": "MarmitAI - Planejador Inteligente de Marmitas",
     "description": "Planejador inteligente de marmitas semanais",
     "category": "Outros",
-    "icon": "🍱",
+    "icon": "cart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/marmitAI.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "ca94c88af4aae2ec",
-    "sha512": "ca94c88af4aae2ec6bea9078275f194043a72a6826b875f1819a72b54346aa3a7ae95b3787ca7279773a130e3001a3579c220e2c1579e1617bba8119e86e7ea8",
+    "mtime": 1798674592,
+    "sha512Short": "cefe7ec68fb66ec5",
+    "sha512": "cefe7ec68fb66ec5368e456475010aa7f1b550cff6c656f88bef7e4f9caf87e91cb825fca0631a9e6b1f9bcef55df105c8e6f36ef0aadbfeaab4677c2d639934",
     "size": "72KB"
   },
   {
@@ -570,25 +606,25 @@
     "title": "MaturityPro - Diagnóstico Completo para Startups",
     "description": "'); background-size: cover; } h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 700; position: relative; } h2…",
     "category": "Outros",
-    "icon": "📋",
+    "icon": "list",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/maturityPro.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "0411995fcbb20892",
-    "sha512": "0411995fcbb20892a36ea959f2c241903bb22e2a3cf630a8176a7fec8cd29f49a2af05cb91b81e093d6cd3affb4e2deb837c502c1a878b00fbc4c9ed43ed3105",
-    "size": "198KB"
+    "mtime": 1798674592,
+    "sha512Short": "38babf84f0b4ba36",
+    "sha512": "38babf84f0b4ba362036812d2416ce379eaa11aed73fe4724ec441532d7bf28675338161b9e32897be1ecbfd11d7d9b623b5dc373a1f0af41d98bed2630a4689",
+    "size": "199KB"
   },
   {
     "id": "meetMotions",
     "title": "Meet Motions Tracking",
     "description": "Um copiloto para moderadores de eventos online",
     "category": "Outros",
-    "icon": "🎤",
+    "icon": "mic",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/meetMotions.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "25fa7fc880644e89",
-    "sha512": "25fa7fc880644e89e0e35036cb392f788cc05b206c9b028177d0144f174d0a7a752772342c46d9ef02feb01144f687994de71f29ca0261cf54fb2ec2b7cb7297",
+    "mtime": 1798674592,
+    "sha512Short": "ee36280479a09e32",
+    "sha512": "ee36280479a09e3278334b0236ceeb22b63c4893270a83913da616921c704ae143166b29a7f865efa8aa8d64b592de9023939c9211a06c3edd16cffe9b17e964",
     "size": "69KB"
   },
   {
@@ -596,12 +632,12 @@
     "title": "Planejador de Horários - Novo Ensino Médio MG",
     "description": "Clique para visualizar este projeto.",
     "category": "Outros",
-    "icon": "🔎🚌",
+    "icon": "bus",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/montaHorariosEnsinoMedio.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "68b6ecf84c3f1481",
-    "sha512": "68b6ecf84c3f148183da2ddfb68c7cfca97821b72bc6e322b4434285a7b6dcdea514f19f97f88bd79080468db71e758428a445fa7c1c9be2dc87a81d8d0efcc0",
+    "mtime": 1798674592,
+    "sha512Short": "08090a717693f616",
+    "sha512": "08090a717693f616dea88003027f0688fea1b6aa4b468a20e2ec8b2189e3bf1016fd1151b96f4da3c5831c80d07f8f6c8f12942039b47637026eec2ed1a18fd9",
     "size": "92KB"
   },
   {
@@ -609,12 +645,12 @@
     "title": "Moto Guardian",
     "description": "${ponto.rua} ${ponto.bairro ? ` ${ponto.bairro}` :",
     "category": "Outros",
-    "icon": "🛵",
+    "icon": "car",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/motoboyDanger.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "ad42bc9c96eb7095",
-    "sha512": "ad42bc9c96eb70956d804bdf7c5be36ef80606affa9cacf44343cc13c81f5ec2980cdb45c5ed6742a96f033d2ed7dfc397753b2d2df7dd1938e0f59d323ebae9",
+    "mtime": 1798674592,
+    "sha512Short": "530c929ef1705cc0",
+    "sha512": "530c929ef1705cc01764b9f4c7ec6774ee8b3907fe171be056c857e7b2db170e0d77a7b10526951f2b138d96e8002493818c2595e910aad1b328c5209a8efe48",
     "size": "21KB"
   },
   {
@@ -622,51 +658,51 @@
     "title": "Operação Gelo Negro",
     "description": "Jogo 3D de ação aérea em mundo aberto: decole de um porta-aviões, cruze um cânion nevado, ataque a cratera, ejete, pilote um caça antigo e volte para pousar.",
     "category": "Outros",
-    "icon": "🧑‍💻",
+    "icon": "plane",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/operacao-gelo-negro.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "3b12c8449e27587e",
-    "sha512": "3b12c8449e27587e1a993a72048c63bb8173b54503acdea3540d9c813bfbec85ec13e9d331f23e2b4e98e977f9933a38d886f671924a495881b155b1564d04ab",
-    "size": "52KB"
+    "mtime": 1798674592,
+    "sha512Short": "0af3f7fe9c1e1e45",
+    "sha512": "0af3f7fe9c1e1e45e5845bab25046a1a34170f11334e37fbf773d77cfb7e021f454acfe682cd72cf1cedab9472302313212483fc124aa8a8fc913e764b11e6e1",
+    "size": "54KB"
   },
   {
     "id": "oraculoCerne",
     "title": "CerneOracle — Guardião do Modelo CERNE",
     "description": "CerneOracle — guia interativo do Modelo CERNE para incubadoras de inovação. Explore práticas, quizzes e conquistas dos 4 níveis do modelo.",
     "category": "CERNE",
-    "icon": "🏛️🤖",
+    "icon": "leaf",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/oraculoCerne.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "b9788bfa56f5a73a",
-    "sha512": "b9788bfa56f5a73a4fa38764aa33b6c948ec70ef82d03de108ff10528db3f0677d0661160316ca5d0a58aff8139ba5ce429f2aafb7a15179ba9e6416770147c9",
-    "size": "96KB"
+    "mtime": 1798674592,
+    "sha512Short": "589de78b644f70b9",
+    "sha512": "589de78b644f70b95fd98d5ccb1bcbeb000ae50f9c0a358daa2f49c67bfd9131a44c37bac380802a21ab4aa425eb4bac63352424d90c1b03058cf48005be32a5",
+    "size": "97KB"
   },
   {
     "id": "orbitasEstrelasViaLactea",
     "title": "Simulador de Dinâmica Galáctica",
     "description": "Tempo: N/A Myr atrás",
     "category": "Outros",
-    "icon": "⭐🌌",
+    "icon": "compass",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/orbitasEstrelasViaLactea.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "79337f8087933d2d",
-    "sha512": "79337f8087933d2da44b04809dedfb1e88077dbed27af40869e07771db1e570e175b5a340d7036456692111959d656bb094e334657df7514d49fb43ba95f7c60",
-    "size": "74KB"
+    "mtime": 1798674592,
+    "sha512Short": "fcaca5c49d1a7862",
+    "sha512": "fcaca5c49d1a78621dca210e1ffdfa373c26782f9c50c4bcd3aee7a6b7efa3e51a7afb5deb5bbb8f61f0c1b5d080e4de365abc3852fff7d25c67882058e250aa",
+    "size": "75KB"
   },
   {
     "id": "pawgel",
     "title": "Pawgel",
     "description": "Clique no mapa para reportar um doguinho abandonado e nos ajudar a mudar essa realidade!",
     "category": "Outros",
-    "icon": "🐾🪽",
+    "icon": "paw",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/pawgel.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "f39cf4f47dcada90",
-    "sha512": "f39cf4f47dcada9006b62dd0dbe32442cd64f8cb957053b097c2827dc0dd94fc039672a201aba47fdc8fe154b81893f2760d47d2497e0f691fbc25a2c53dda21",
+    "mtime": 1798674592,
+    "sha512Short": "b39a5e4b89594843",
+    "sha512": "b39a5e4b89594843b67d3d388d8fbd35f531708fdf89f9c6d21088f2271e6c660dc3bd9747beba9cc2a4673bec559015e21aa979b4687200771467ce62b64873",
     "size": "36KB"
   },
   {
@@ -674,12 +710,12 @@
     "title": "PedreiroBot",
     "description": "Calculadora de orçamento de materiais e mão de obra para pedreiros e construção civil. Planeje e gere orçamentos de forma rápida e envie por WhatsApp.",
     "category": "Outros",
-    "icon": "🧱",
+    "icon": "cpu",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/pedreiroBot.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "c4c47504bd9cb18b",
-    "sha512": "c4c47504bd9cb18b5ae7c8a4d8ef430479e060bf878e18b863d1f439c20fc713476da8e26af45c19b72199949b182321f186207097288d9cd64d6e1cfa090d33",
+    "mtime": 1798674592,
+    "sha512Short": "932ca0b37c19b5a8",
+    "sha512": "932ca0b37c19b5a8530d4ba8229109df9e59f0aa836d43c5925b1c3a33d6160cf633715bb8b09b77ce6fc72642c13e1549a6f1ac27d81212dfcb19b8f47b9ccd",
     "size": "49KB"
   },
   {
@@ -687,12 +723,12 @@
     "title": "PeregrinApp",
     "description": "Distância: 0 km",
     "category": "Outros",
-    "icon": "🗺️🚴",
+    "icon": "map",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/peregrinApp.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "1e5c334b9005ff1c",
-    "sha512": "1e5c334b9005ff1c6d0225334da394c27a2f81cafb67807f76f025c6a0b3fac3623094d48c7f3ec21f4b839e9ab9fc3bc8507495108cca2adba5fcc715421c35",
+    "mtime": 1798674592,
+    "sha512Short": "acc3930c2239de59",
+    "sha512": "acc3930c2239de59ba8f10a636fa407b6684244e43339e9fe8bc4a4c701df53acd7b9a63dfc0630a65983898c3e0a311e3185ee338ceb0bf270f7dae6080ed98",
     "size": "33KB"
   },
   {
@@ -700,25 +736,25 @@
     "title": "Construtor de Persona LLM",
     "description": "Antes de utilizar o Construtor de Persona LLM, leia atentamente os seguintes termos:",
     "category": "Outros",
-    "icon": "🤖",
+    "icon": "cpu",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/personaLLM.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "54c34e6a199f403f",
-    "sha512": "54c34e6a199f403fda59b639c43f29f5f1e00542cec7dad5015ada80b946cdda11628726cba681de4283be0fab6a4768ecb2961952b7d7d9526689878536e465",
-    "size": "50KB"
+    "mtime": 1798674592,
+    "sha512Short": "ff2e5626085ed486",
+    "sha512": "ff2e5626085ed486b488eb0292b4bd701e6562711e3201c3434bf1ae5037b5f60a9de59293f26845ab1b22f02e3b0835d9e9902725e4a654ffc8a768ae705351",
+    "size": "51KB"
   },
   {
     "id": "planejaMercado",
     "title": "ComprAI",
     "description": "Preveja o preço de suas compras",
     "category": "Outros",
-    "icon": "🛒",
+    "icon": "cart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/planejaMercado.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "eb1a3866383b2dc1",
-    "sha512": "eb1a3866383b2dc1d034ae2568b6e84eaec540ffe8e1e06f9b84b7859e92b2ff0a1b1a39cc1b3a5fa31c1c45b4070b558d53f66d6511de92d0507ffaf0e69fa0",
+    "mtime": 1798674592,
+    "sha512Short": "d44373daa31caffc",
+    "sha512": "d44373daa31caffcb86d9944714a27b249ad3c02b4e5ae40452a752434913d3999b0f73339d5b325d75b8c52ba7513396338f7e6f4b76b948c543769e4095123",
     "size": "77KB"
   },
   {
@@ -726,12 +762,12 @@
     "title": "Plano Perfeito - Gerador de Estratégias Empresariais",
     "description": "Coletamos apenas as informações necessárias para gerar seu plano estratégico personalizado. Os dados coletados incluem:",
     "category": "Outros",
-    "icon": "📋",
+    "icon": "list",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/planoPerfeito.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "edf97caafa1fa01b",
-    "sha512": "edf97caafa1fa01b62c0fec39d5624e2df7bc3c44f620e77d57a8dfd92be558ead4631f6a2fd18e86bea19b81b85dd670c0739d7b26abe9d4bab28af11492c51",
+    "mtime": 1798674592,
+    "sha512Short": "f22374060f08a6e4",
+    "sha512": "f22374060f08a6e4069873bc90a155cf1be0ba4b03b9cfc79f5127ea06b11a08881bb57fb1d61cfec0c3c51d53f57ae37d0f4750c706ab5c2cc226aa8e8dcfb5",
     "size": "124KB"
   },
   {
@@ -739,12 +775,12 @@
     "title": "PlantAI",
     "description": "Gestão de Irrigação de Commodities Agrícolas",
     "category": "Outros",
-    "icon": "🛰️🌱",
+    "icon": "leaf",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/plantAI.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "f7972cb35b4164a7",
-    "sha512": "f7972cb35b4164a743f5036806860912d9904612e1fd78f3301972c9cffc8cf840f0470eadd7031dc712a271577edb3769ea584608d57f63c4982384a881039d",
+    "mtime": 1798674592,
+    "sha512Short": "eb70c2ff93eebce0",
+    "sha512": "eb70c2ff93eebce0b3e759c54522c40934a50e75804f31644e11f8881a0f5f3339f1408bb87667be8332c41f8b6a9866a8d69d3202c8fea51022107ba94e5b25",
     "size": "24KB"
   },
   {
@@ -752,25 +788,25 @@
     "title": "PreviMax - Engenharia Contra Incêndio - Elói Mendes e Região",
     "description": "PreviMax - Engenharia Contra Incêndio em Elói Mendes. Projetos, laudos e sistemas completos de segurança contra incêndio para Elói Mendes e região Sul de Minas.",
     "category": "engenharia contra incêndio",
-    "icon": "🤖",
+    "icon": "cpu",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/previMax.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "106bf014fc634beb",
-    "sha512": "106bf014fc634beb1b9d067bf367384ebcf00e9dd3a4beee9beeea6aac9c14d7564829ee2af054551c37ae20a8b400d5d423873376df96c14ecba5755fe3f11c",
+    "mtime": 1798674592,
+    "sha512Short": "a2ec3199e5278184",
+    "sha512": "a2ec3199e527818440462801039bb177cda56c56d876b2b76a1500fd019ed6048e32f6e5956efc50a5b0da3dfad7cac606b970dec71dfa1e421bb71938e4f38f",
     "size": "86KB"
   },
   {
     "id": "qrCodeGenerator",
     "title": "QR Code Safe Generator",
-    "description": "Clique para visualizar este projeto.",
+    "description": "Índice ) --> Confirmação LGPD",
     "category": "Outros",
-    "icon": "🔒🔳",
+    "icon": "qr",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/qrCodeGenerator.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "b3dafcd35fc5dfcc",
-    "sha512": "b3dafcd35fc5dfcc5a5ccb1a10cfe824ecacf427704e6b491f280749065171fe59450205b9233f47f669b84bb8469203d1b5ee9e504a812d233b11fd4df772fd",
+    "mtime": 1798674592,
+    "sha512Short": "1b8be244dd51991d",
+    "sha512": "1b8be244dd51991d4b9c05484beb135b84040cb6dc01418cbcb8718a906f25d9add7ddcbe22313def6be17d846e2722f87581c2f7ab3e3264d56b146606ce861",
     "size": "46KB"
   },
   {
@@ -778,12 +814,12 @@
     "title": "Radar UNIFAL-MG — Mapeamento de Docentes",
     "description": "Ferramenta de consulta e mapeamento do corpo docente, unidades, campus e cursos da UNIFAL-MG.",
     "category": "Docentes",
-    "icon": "📡🚨",
+    "icon": "radio",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/radarPIUnifal.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "9191b67b20c06b9f",
-    "sha512": "9191b67b20c06b9f5750d26cc438dff48b1b391675dd933b832bcd518a5168c3b2cd7edf2d984689b7d6651b59e70679a0f3bcd210cc8e96747d21d469bd3f2b",
+    "mtime": 1798674592,
+    "sha512Short": "8e56518adcafe2b1",
+    "sha512": "8e56518adcafe2b11b6234e4b4b6a12711e5481dbb11d3abf2f2ec01c7ea5ef3779ff4d21ccebcd6c54e84c6c3bc7c8539ff308e55642255142580dee77341bb",
     "size": "366KB"
   },
   {
@@ -791,25 +827,25 @@
     "title": "Radares Fixos · Alfenas-MG",
     "description": "Clique para visualizar este projeto.",
     "category": "Outros",
-    "icon": "📡🚨",
+    "icon": "radio",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/radaresFixosAlfenasMG.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "fb3319b3fec1af0a",
-    "sha512": "fb3319b3fec1af0ad024117f41a1d5100ce4fe91c980b0e10aa74869687fec856251e8ea41584d39a5e65904cd58fc6751d9ff541e4a062dc80679df9509f1e0",
-    "size": "38KB"
+    "mtime": 1798674592,
+    "sha512Short": "9bf3bb44f422e824",
+    "sha512": "9bf3bb44f422e824daf786fc6881b9a72f0100f9d4a36d28db9ae83c6bf721d13baddcdd8a7aa9d5db18ffc3f1814fb5c7d1546165a2526a044b5a4ce96cacac",
+    "size": "39KB"
   },
   {
     "id": "retroRadio",
     "title": "Rádio Retrô",
     "description": "Ouça estações de rádio de todo o mundo em um player retrô moderno",
     "category": "Outros",
-    "icon": "📻",
+    "icon": "radio",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/retroRadio.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "c52ac0eee4562937",
-    "sha512": "c52ac0eee45629378d0d834894e50ffb873352c7f455e1e7dd106d8bc861656702677e4081690e1dbcfac34f2e1340742494992431af9f0bdc3accb992f90783",
+    "mtime": 1798674592,
+    "sha512Short": "81bd80dd9424f8e9",
+    "sha512": "81bd80dd9424f8e9643d95e0d0f3d429e05023b98462edb26deabba941956f39555e58eeff83021671f3e7c1f476335ab34b626039e4cb41365d786e30c40c9f",
     "size": "47KB"
   },
   {
@@ -817,12 +853,12 @@
     "title": "AutoCheck",
     "description": "Nenhum item prioritário identificado.",
     "category": "Outros",
-    "icon": "🔎🚗",
+    "icon": "car",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/revisaoCarro.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "0d389aed709c01f1",
-    "sha512": "0d389aed709c01f185f7f40204f86d25f8d0947c0e65646e0f16c20238aea7cb370146a8188ae85de290193028f01deaf04498adc5ab8c90f28f0541852eb992",
+    "mtime": 1798674592,
+    "sha512Short": "63abf5c39b8a6008",
+    "sha512": "63abf5c39b8a6008e6e6faff16ee8fb50db23c348da94c56a068dc2af872d3fa4036151106215df0e02ccdb4d33767b08dce3e4ac6a7295621f232668f22749e",
     "size": "69KB"
   },
   {
@@ -830,25 +866,25 @@
     "title": "RondAI",
     "description": "Clique no mapa para registrar ocorrências durante sua ronda",
     "category": "Outros",
-    "icon": "👮📝",
+    "icon": "shield",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/rondaSegura.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "5cdf5d0279a83852",
-    "sha512": "5cdf5d0279a838529cb3b4e9769e3188990ebe70b067d4d7093c9ac528d35967d8968625055185599b209ef7a634f27bde58343dab2315247af582beeca73ba9",
-    "size": "30KB"
+    "mtime": 1798674592,
+    "sha512Short": "7c2ff912f14bb11f",
+    "sha512": "7c2ff912f14bb11f4151fd0024dd8ffccab43c801be747631d1b4b7557d3e7d6e1ed89afb4c2baa571a2f30abf6dc84e12a9aa7f6dee85a8f2fbed4654b8095d",
+    "size": "31KB"
   },
   {
     "id": "seletor-llm-xp",
     "title": "Seletor de LLM local",
     "description": "Clique para visualizar este projeto.",
     "category": "Outros",
-    "icon": "🤖",
+    "icon": "cpu",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/seletor-llm-xp.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "655833de5438e521",
-    "sha512": "655833de5438e52116f7ec867e87fe49f94cb3560e46f9ec25c1a295cbaf83090d3a15fe46cec8bd7d6ab42081b34d7992b720bf44ba0e0b3fec3ffb9cc406d0",
+    "mtime": 1798674592,
+    "sha512Short": "388bb1ac13cbe0f7",
+    "sha512": "388bb1ac13cbe0f7ffb28d6041eb794860fcbd9d0809f27062092c978f9d528e74f3f8a3189f936598d6bba3bae7d62ad323257b6b22b6747af2485a0ec80b03",
     "size": "44KB"
   },
   {
@@ -856,28 +892,31 @@
     "title": "Análise Financeira Avançada - Monte Carlo",
     "description": "Calculando cenários probabilísticos...",
     "category": "Outros",
-    "icon": "📈",
+    "icon": "chart",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/startupFinances.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "c3a7b8d1b86acafd",
-    "sha512": "c3a7b8d1b86acafd8c588adfef9a1f6dfb3490db28de2d9397bb70274c4bc3416476ef412af4bc2d1855740310bfa915c2e3a038f022462265e79beeafcdcb3d",
-    "size": "106KB"
+    "mtime": 1798674592,
+    "sha512Short": "c7c8bb482ae71bcc",
+    "sha512": "c7c8bb482ae71bcc22fff3f54362b8fd38b470db58c2284fc85c9f557482b05e436bbc83abd1bf274749a111433ec2403a67a1d456356a426123516408303b83",
+    "size": "107KB"
   },
   {
     "id": "teleprompter",
     "title": "Mini Teleprompter 🎬",
     "description": "Mini Teleprompter — app de script com scroll automático, controle de velocidade em tempo real e atalhos de teclado.",
     "category": "Outros",
-    "icon": "🎬",
+    "icon": "film",
     "path": "https://passosdomingues.github.io/webappshowcase/site/utilities/teleprompter.html",
     "lastModified": "2026-12-30 23:49",
-    "mtime": 1798674562,
-    "sha512Short": "2b8e1e69310aa901",
-    "sha512": "2b8e1e69310aa901dd9c7c832dbec6fb466f7f9a0102db3fc525fa0bd380cde95ce6c6aaade3943f9c88d0fe1e788c99504021591cfc127edf2c2262bd4413d1",
+    "mtime": 1798674592,
+    "sha512Short": "a227def0cdf3d52c",
+    "sha512": "a227def0cdf3d52c4dcba013c062915a9f23e3b098d155661ea65f91c7607f79f5b4bb72ae4176bb18ad22663eded61a5fcc4c7e930bba82dc5f0896651d418d",
     "size": "10KB"
   }
 ];
+
+  const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 
   /* ── BM25 ENGINE ─────────────────────────────────────────── */
   const BM25 = (() => {
@@ -893,7 +932,7 @@
     const tfs = [], lens = [];
     const df = {};
 
-    projects.forEach((p, i) => {
+    projects.forEach(p => {
       const tokens = tok([p.title, p.description, p.category].join(" "));
       lens.push(tokens.length);
       const freq = {};
@@ -901,7 +940,7 @@
       tfs.push(freq);
       Object.keys(freq).forEach(w => { df[w] = (df[w]||0)+1; });
     });
-    const avgdl = lens.reduce((a,b)=>a+b,0) / N;
+    const avgdl = N ? lens.reduce((a,b)=>a+b,0) / N : 1;
 
     function score(qTokens, i) {
       let s = 0;
@@ -966,20 +1005,19 @@
   const container = document.getElementById("projectsContainer");
   const statsText = document.getElementById("statsText");
   const btt = document.getElementById("btt");
-  const darkToggle = document.getElementById("darkToggle");
+  const viewGridBtn = document.getElementById("viewGrid");
+  const viewListBtn = document.getElementById("viewList");
 
-  function applyTheme() {
-    const dark = localStorage.getItem("agDark") === "1";
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    darkToggle.textContent = dark ? "☀️" : "🌙";
-    darkToggle.setAttribute("aria-pressed", String(dark));
-    darkToggle.setAttribute("aria-label", dark ? "Alternar para modo claro" : "Alternar para modo escuro");
+  function setView(mode) {
+    const list = mode === "list";
+    document.body.classList.toggle("view-list", list);
+    viewGridBtn.classList.toggle("active", !list);
+    viewListBtn.classList.toggle("active", list);
+    try { localStorage.setItem("suasView", mode); } catch (_) {}
   }
-  applyTheme();
-  darkToggle.addEventListener("click", () => {
-    localStorage.setItem("agDark", document.documentElement.getAttribute("data-theme")==="dark" ? "0" : "1");
-    applyTheme();
-  });
+  try { setView(localStorage.getItem("suasView") === "list" ? "list" : "grid"); } catch (_) {}
+  viewGridBtn.addEventListener("click", () => setView("grid"));
+  viewListBtn.addEventListener("click", () => setView("list"));
 
   /* Hero stats */
   document.getElementById("countProjects").textContent = projects.length;
@@ -996,20 +1034,20 @@
 
     let filtered = activeCat ? results.filter(r=>r.category===activeCat) : results;
 
-    if (sort === "date")  filtered = [...filtered].sort((a,b) => b.mtime - a.mtime);
+    if (sort === "date") filtered = [...filtered].sort((a,b) => b.mtime - a.mtime);
     else if (sort === "name") filtered = [...filtered].sort((a,b) => a.title.localeCompare(b.title));
     else if (sort === "size") filtered = [...filtered].sort((a,b) => {
       const parseSize = s => { if(!s) return 0; const n=parseInt(s); return s.includes("MB")?n*1e6:s.includes("KB")?n*1e3:n; };
       return parseSize(b.size) - parseSize(a.size);
     });
 
-    statsText.textContent = `${filtered.length} de ${projects.length} projetos • ${allCats.length} categorias${query ? ` • busca: "${query}"` : ""}`;
+    statsText.textContent = `${filtered.length} de ${projects.length} projetos · ${allCats.length} categorias${query ? ` · busca: "${query}"` : ""}`;
 
     if (!filtered.length) {
       container.innerHTML = `<div class="no-results">
-        <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <svg width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <p>Nenhum projeto encontrado para <strong>"${query}"</strong>.</p>
-        <p style="font-size:.85rem;margin-top:.5rem">Tente outros termos ou limpe a busca.</p>
+        <p style="font-size:.82rem;margin-top:.35rem">Tente outros termos ou limpe a busca.</p>
       </div>`;
       return;
     }
@@ -1038,14 +1076,15 @@
         a.setAttribute("data-id", proj.id);
 
         const hlTitle = hl(proj.title, qTokens);
-        const hlDesc  = hl(proj.description, qTokens);
+        const hlDesc = hl(proj.description, qTokens);
         const scoreWidth = query && proj.score > 0 ? Math.round((proj.score/maxS)*100) : 0;
         const sha = proj.sha512Short || "";
         const size = proj.size || "";
+        const svg = ICONS[proj.icon] || ICONS.app;
 
         a.innerHTML = `
           <div class="card-header">
-            <div class="card-icon" aria-hidden="true">${proj.icon}</div>
+            <div class="card-icon" aria-hidden="true">${svg}</div>
             <div class="card-title">${hlTitle}</div>
           </div>
           <div class="card-body">
@@ -1053,10 +1092,9 @@
             ${scoreWidth > 0 ? `<div class="score-bar" style="width:${scoreWidth}%" title="Relevância BM25: ${proj.score.toFixed(2)}"></div>` : ""}
             <div class="card-meta">
               <span class="card-cat">${proj.category}</span>
-              <span class="card-size">${size}</span>
-              <span class="card-date">${proj.lastModified}</span>
+              <span class="card-info"><span>${size}</span><span>${proj.lastModified}</span></span>
             </div>
-            ${sha ? `<button class="card-fingerprint" title="SHA-512: ${proj.sha512||sha}\nClique para copiar" onclick="event.preventDefault();navigator.clipboard&&navigator.clipboard.writeText('${proj.sha512||sha}').then(()=>{this.textContent='\\u2714 copiado!';setTimeout(()=>{this.innerHTML='<span class=fp-icon>\\uD83D\\uDD0F</span>${sha}'},1200)})" aria-label="Copiar SHA-512"><span class=fp-icon>\\uD83D\\uDD0F</span>${sha}</button>` : ""}
+            ${sha ? `<button class="card-fingerprint" type="button" title="SHA-512: ${proj.sha512||sha} — clique para copiar" data-hash="${proj.sha512||sha}" data-short="${sha}" aria-label="Copiar SHA-512">${ICON_LOCK}<span>${sha}</span></button>` : ""}
           </div>`;
         grid.appendChild(a);
       });
@@ -1065,6 +1103,24 @@
       container.appendChild(sec);
     });
   }
+
+  container.addEventListener("click", e => {
+    const fp = e.target.closest(".card-fingerprint");
+    if (!fp) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const full = fp.dataset.hash, short = fp.dataset.short;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(full).then(() => {
+        fp.classList.add("copied");
+        fp.innerHTML = `${ICON_CHECK}<span>copiado</span>`;
+        setTimeout(() => {
+          fp.classList.remove("copied");
+          fp.innerHTML = `${ICON_LOCK}<span>${short}</span>`;
+        }, 1200);
+      });
+    }
+  });
 
   let allResults = projects.map((p,i) => ({...p, score:0, idx:i}));
   render(allResults);
@@ -1076,20 +1132,22 @@
       const q = searchInput.value.trim();
       allResults = q.length >= 2 ? BM25.search(q) : projects.map((p,i)=>({...p,score:0,idx:i}));
       render(allResults);
-    }, 180);
+    }, 150);
   });
 
   clearBtn.addEventListener("click", () => { searchInput.value = ""; allResults = projects.map((p,i)=>({...p,score:0,idx:i})); render(allResults); searchInput.focus(); });
   sortSelect.addEventListener("change", () => render(allResults));
-  statsText.textContent = `${projects.length} de ${projects.length} projetos \u2022 ${allCats.length} categorias`;
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== searchInput && !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) {
+      e.preventDefault(); searchInput.focus();
+    } else if (e.key === "Escape" && document.activeElement === searchInput && searchInput.value) {
+      clearBtn.click();
+    }
+  });
 
   window.addEventListener("scroll", () => { btt.classList.toggle("show", window.scrollY > 350); });
   btt.addEventListener("click", () => window.scrollTo({top:0,behavior:"smooth"}));
-
-  if (!localStorage.getItem("agDark")) {
-    localStorage.setItem("agDark", window.matchMedia("(prefers-color-scheme:dark)").matches ? "1" : "0");
-    applyTheme();
-  }
 </script>
 </body>
 </html>
