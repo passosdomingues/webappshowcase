@@ -201,49 +201,75 @@ def get_file_mtime_human(filepath):
         return "N/A"
 
 
+def _svg_icon(paths, size=18):
+    return (
+        f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+        f'stroke="currentColor" stroke-width="1.65" stroke-linecap="round" '
+        f'stroke-linejoin="round" aria-hidden="true">{paths}</svg>'
+    )
+
+
+ICONS_SVG = {
+    "plane": _svg_icon('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
+    "doc": _svg_icon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>'),
+    "bus": _svg_icon('<rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 17v3M16 17v3M8 14h.01M16 14h.01"/>'),
+    "health": _svg_icon('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'),
+    "paw": _svg_icon('<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>'),
+    "bolt": _svg_icon('<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),
+    "cart": _svg_icon('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>'),
+    "leaf": _svg_icon('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'),
+    "qr": _svg_icon('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M20 20h.01M17 20h.01"/>'),
+    "car": _svg_icon('<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>'),
+    "shield": _svg_icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+    "radio": _svg_icon('<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/><circle cx="12" cy="12" r="2"/>'),
+    "chart": _svg_icon('<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>'),
+    "dna": _svg_icon('<path d="M2 15c6.667-6 13.333 0 20-6M9 22c1.798-1.998 2.518-3.995 2.807-5.993M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="m17 6-2.5-2.5M14 8l-1-1M7 18l2.5 2.5M3.5 14.5l.5.5M20 9l.5.5M6.5 12.5l1 1M16.5 10.5l1 1M10 16l1.5 1.5"/>'),
+    "orbit": _svg_icon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+    "cpu": _svg_icon('<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>'),
+    "cube": _svg_icon('<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.27 6.96 8.73 5.05 8.73-5.05M12 22.08V12"/>'),
+    "code": _svg_icon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'),
+    "film": _svg_icon('<rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>'),
+    "scale": _svg_icon('<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>'),
+    "calendar": _svg_icon('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+    "map": _svg_icon('<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>'),
+    "compass": _svg_icon('<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'),
+    "layers": _svg_icon('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
+    "mic": _svg_icon('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>'),
+    "list": _svg_icon('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>'),
+    "box": _svg_icon('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>'),
+    "gem": _svg_icon('<polygon points="6 3 18 3 22 9 12 22 2 9"/><path d="M2 9h20M12 22 8 9l4-6 4 6-4 13z"/>'),
+    "app": _svg_icon('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+}
+
+
 def choose_icon(filename, category):
     key = f"{filename} {category}".lower()
-    if "barber" in key: return "💈"
-    if "blueparking" in key or "parking" in key: return "🅿️"
-    if any(x in key for x in ["pdf", "buscacontexto", "document"]): return "🔎📄"
-    if any(x in key for x in ["bushour", "onibus", "bus", "hora"]): return "🔎🚌"
-    if any(x in key for x in ["comanda", "espetinho"]): return "🍢"
-    if "denta" in key: return "🦷"
-    if any(x in key for x in ["doctor", "cras", "nurse"]): return "🩺"
-    if any(x in key for x in ["dog", "dogguest"]): return "🐶"
-    if any(x in key for x in ["pawgel", "patas"]): return "🐾🪽"
-    if any(x in key for x in ["fit", "fitness", "motivation"]): return "🏋️"
-    if "encomend" in key: return "🍞🧀"
-    if any(x in key for x in ["meet", "motions", "evento"]): return "🎤"
-    if "motoboy" in key: return "🛵"
-    if "peregrin" in key: return "🗺️🚴"
-    if any(x in key for x in ["pedreiro", "construc"]): return "🧱"
-    if any(x in key for x in ["supermercado", "compras", "mercado", "planejamercado", "confere"]): return "🛒"
-    if any(x in key for x in ["plant", "agricultura"]): return "🛰️🌱"
-    if any(x in key for x in ["qr", "pix"]): return "🔒🔳"
-    if any(x in key for x in ["revisao", "carro", "auto", "veiculo"]): return "🔎🚗"
-    if any(x in key for x in ["ronda", "seguranca"]): return "👮📝"
-    if "marmit" in key: return "🍱"
-    if any(x in key for x in ["radio", "retro"]): return "📻"
-    if "dengue" in key: return "🦟"
-    if any(x in key for x in ["invest", "financ", "startup"]): return "📈"
-    if any(x in key for x in ["algoritmo", "genoma", "ciencia"]): return "🧬"
-    if any(x in key for x in ["orbita", "estrela", "via.lactea"]): return "⭐🌌"
-    if any(x in key for x in ["braille", "touch"]): return "👆♿"
-    if any(x in key for x in ["persona", "llm", "ai", "ia"]): return "🤖"
-    if any(x in key for x in ["3d", "cnc", "escultor", "sculpt"]): return "🖨️"
-    if any(x in key for x in ["git", "command", "dev", "horizon"]): return "💻"
-    if "teleprompter" in key: return "🎬"
-    if any(x in key for x in ["prevmax", "maturit", "plano"]): return "📋"
-    if any(x in key for x in ["oraculo", "cerne"]): return "🏛️🤖"
-    if any(x in key for x in ["juris", "juridico"]): return "⚖️"
-    if any(x in key for x in ["imposto", "renda", "guia"]): return "🧾"
-    if any(x in key for x in ["innova", "lens"]): return "🔭"
-    if "radar" in key: return "📡🚨"
-    if any(x in key for x in ["geracconvite", "convite"]): return "🎉"
-    if any(x in key for x in ["horario", "ensino"]): return "📅"
-    if "essence" in key: return "💎"
-    return "🧑‍💻"
+    if any(x in key for x in ["gelo-negro", "jato", "caca", "aviao", "flight", "jet"]): return "plane"
+    if any(x in key for x in ["pdf", "buscacontexto", "document", "imposto", "renda", "guia"]): return "doc"
+    if any(x in key for x in ["bushour", "onibus", "bus", "hora"]): return "bus"
+    if any(x in key for x in ["doctor", "cras", "nurse", "denta", "dengue", "fit", "fitness"]): return "health"
+    if any(x in key for x in ["dog", "dogguest", "pawgel", "patas"]): return "paw"
+    if any(x in key for x in ["supermercado", "compras", "mercado", "planejamercado", "confere", "comanda", "marmit", "encomend"]): return "cart"
+    if any(x in key for x in ["plant", "agricultura", "cerne", "semente"]): return "leaf"
+    if any(x in key for x in ["qr", "pix"]): return "qr"
+    if any(x in key for x in ["revisao", "carro", "auto", "veiculo", "parking", "blueparking", "motoboy"]): return "car"
+    if any(x in key for x in ["ronda", "seguranca"]): return "shield"
+    if any(x in key for x in ["radio", "retro", "radar"]): return "radio"
+    if any(x in key for x in ["invest", "financ", "startup", "trl", "crl"]): return "chart"
+    if any(x in key for x in ["algoritmo", "genoma", "ciencia"]): return "dna"
+    if any(x in key for x in ["orbita", "estrela", "via.lactea", "innova", "lens"]): return "compass"
+    if any(x in key for x in ["persona", "llm", "ai", "ia", "oraculo", "bot"]): return "cpu"
+    if any(x in key for x in ["3d", "cnc", "escultor", "sculpt", "pedreiro", "construc"]): return "cube"
+    if any(x in key for x in ["git", "command", "dev", "horizon"]): return "code"
+    if "teleprompter" in key: return "film"
+    if any(x in key for x in ["juris", "juridico"]): return "scale"
+    if any(x in key for x in ["horario", "ensino", "geracconvite", "convite"]): return "calendar"
+    if "peregrin" in key: return "map"
+    if any(x in key for x in ["meet", "motions", "evento"]): return "mic"
+    if any(x in key for x in ["prevmax", "maturit", "plano"]): return "list"
+    if "essence" in key: return "gem"
+    if "barber" in key: return "layers"
+    return "app"
 
 
 def run_git(args_list, cwd=None, capture=False):
@@ -282,8 +308,8 @@ def build_site(repo_path):
     # 2. Injetar nav badge e aplicar melhorias nos HTMLs copiados
     log("INFO", "Injetando nav badges e melhorando metadados batch...")
     
-    badge_style = '<style>.ag-nav-back{position:fixed;top:12px;left:12px;z-index:9999;background:rgba(79,70,229,.9);color:#fff;border:none;border-radius:50px;padding:.4rem .9rem;font-size:.8rem;font-family:system-ui,sans-serif;font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:.35rem;box-shadow:0 2px 10px rgba(0,0,0,.25);backdrop-filter:blur(4px);transition:background .2s,transform .2s}.ag-nav-back:hover{background:rgba(55,48,163,.95);transform:translateY(-1px)}</style>'
-    badge_html = f'<a href="{BASE_URL}/main.html" class="ag-nav-back" aria-label="Voltar ao índice">&#8592; Índice</a>'
+    badge_style = '<style>.ag-nav-back{position:fixed;top:12px;left:12px;z-index:9999;background:rgba(255,255,255,.92);color:#1f2328;border:1px solid #d0d7de;border-radius:6px;padding:.38rem .75rem;font-size:.78rem;font-family:Inter,system-ui,sans-serif;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;box-shadow:0 2px 8px rgba(31,35,40,.08);backdrop-filter:blur(6px);transition:background .15s,border-color .15s,color .15s}.ag-nav-back:hover{background:#f6f8fa;border-color:#0969da;color:#0969da}</style>'
+    badge_html = f'<a href="{BASE_URL}/main.html" class="ag-nav-back" aria-label="Voltar ao índice"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Índice</a>'
     inject = f"{badge_style}{badge_html}"
 
     fixed_meta = 0
@@ -483,202 +509,243 @@ def build_site(repo_path):
         with open(main_file, "w", encoding="utf-8") as f:
             # Cabeçalho HTML + CSS
             f.write("""<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="description" content="Coleção de utilitários e projetos HTML interativos — Rafael Passos Domingues"/>
   <meta name="author" content="Rafael Passos Domingues"/>
-  <meta name="theme-color" content="#4f46e5"/>
+  <meta name="theme-color" content="#ffffff"/>
   <title>Simple Utility App Suite</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root{
-      --primary:#4f46e5;--primary-dark:#3730a3;--primary-light:#e0e7ff;
-      --accent:#f59e0b;--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
-      --border:#e2e8f0;--text:#1e293b;--text-2:#64748b;
-      --shadow-sm:0 1px 3px rgba(0,0,0,.08);
-      --shadow-md:0 4px 14px rgba(0,0,0,.10);
-      --shadow-lg:0 10px 32px rgba(0,0,0,.13);
-      --radius-sm:8px;--radius-md:14px;--radius-lg:20px;
-      --transition:.25s ease;
+      color-scheme:light;
+      --primary:#0969da;
+      --primary-hover:#0550ae;
+      --primary-soft:#eff6ff;
+      --bg:#f6f8fa;
+      --surface:#ffffff;
+      --surface-2:#f8fafc;
+      --border:#d8dee4;
+      --border-soft:#e8edf2;
+      --text:#1f2328;
+      --text-2:#57606a;
+      --text-3:#6e7781;
+      --ok:#1a7f37;
+      --ok-soft:#dafbe1;
+      --radius-sm:6px;
+      --radius-md:10px;
+      --shadow-xs:0 1px 2px rgba(31,35,40,.04);
+      --shadow-sm:0 3px 10px rgba(31,35,40,.06);
       --font:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    }
-    [data-theme=dark]{
-      --primary:#818cf8;--primary-dark:#6366f1;--primary-light:#1e1b4b;
-      --accent:#fbbf24;--bg:#0f172a;--surface:#1e293b;--surface-2:#162032;
-      --border:#334155;--text:#e2e8f0;--text-2:#94a3b8;
+      --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html{scroll-behavior:smooth}
-    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background var(--transition),color var(--transition)}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 
     /* Header */
-    header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:2.2rem 1.5rem 3.2rem;text-align:center;position:relative}
-    h1{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;letter-spacing:-.03em;margin-bottom:.35rem}
-    .subtitle{color:rgba(255,255,255,.82);font-size:1rem}
-    .header-controls{position:absolute;top:1rem;right:1.25rem;display:flex;gap:.5rem}
-    .icon-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:background var(--transition)}
-    .icon-btn:hover{background:rgba(255,255,255,.28)}
+    header{background:var(--surface);border-bottom:1px solid var(--border);padding:1.5rem 1.25rem}
+    .header-inner{max-width:1160px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:.85rem}
+    .brand-mark{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--primary-soft);border:1px solid #cce0ff;color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    h1{font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:700;letter-spacing:-.025em;line-height:1.15;color:var(--text)}
+    .subtitle{color:var(--text-2);font-size:.875rem;margin-top:.2rem}
+    .hero-stats{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+    .stat-item{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+    .stat-item strong{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--text)}
+    .stat-item span{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-top:.15rem}
+    .stat-sep{width:1px;height:28px;background:var(--border-soft)}
 
-    /* Controls card */
-    .controls{max-width:1100px;margin:-1.6rem auto 0;padding:1rem 1.25rem;background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);border:1px solid var(--border);display:flex;gap:.75rem;flex-wrap:wrap;position:relative;z-index:10}
-    .search-wrap{position:relative;flex:1;min-width:200px}
-    .search-wrap input{width:100%;padding:.65rem 2.2rem .65rem 2.5rem;border:1.5px solid var(--border);border-radius:50px;font-size:.95rem;font-family:var(--font);background:var(--surface-2);color:var(--text);transition:border-color var(--transition),box-shadow var(--transition)}
-    .search-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
-    .search-icon{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--text-2);font-size:.9rem;pointer-events:none}
-    .clear-btn{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-2);cursor:pointer;display:none;font-size:.85rem}
-    .search-wrap input:not(:placeholder-shown)~.clear-btn{display:block}
-    select{padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:50px;font-size:.9rem;font-family:var(--font);background:var(--surface-2);color:var(--text);cursor:pointer;transition:border-color var(--transition)}
+    /* Toolbar */
+    .toolbar{max-width:1160px;width:100%;margin:1.25rem auto 0;padding:0 1.25rem;display:flex;flex-direction:column;gap:.75rem}
+    .controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+    .search-wrap{position:relative;flex:1;min-width:220px}
+    .search-wrap input{width:100%;height:38px;padding:0 4.2rem 0 2.35rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.875rem;font-family:var(--font);background:var(--surface);color:var(--text);transition:border-color .15s,box-shadow .15s}
+    .search-wrap input::placeholder{color:var(--text-3)}
+    .search-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(9,105,218,.12)}
+    .search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--text-3);display:flex;pointer-events:none}
+    .search-kbd{position:absolute;right:.65rem;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:.68rem;color:var(--text-3);border:1px solid var(--border);border-radius:4px;padding:1px 5px;background:var(--surface-2);pointer-events:none}
+    .search-wrap input:not(:placeholder-shown)~.search-kbd{display:none}
+    .clear-btn{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-3);cursor:pointer;display:none;padding:4px;border-radius:4px}
+    .clear-btn:hover{color:var(--text);background:var(--bg)}
+    .search-wrap input:not(:placeholder-shown)~.clear-btn{display:flex}
+
+    select{height:38px;padding:0 .8rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.84rem;font-family:var(--font);background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .15s}
     select:focus{outline:none;border-color:var(--primary)}
 
-    /* Stats bar */
-    .stats-bar{max-width:1100px;margin:.9rem auto .2rem;padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;font-size:.83rem;color:var(--text-2);gap:.5rem;flex-wrap:wrap}
-    .bm25-badge{background:var(--primary-light);color:var(--primary);font-weight:600;padding:.15rem .55rem;border-radius:50px;font-size:.75rem}
+    .view-toggle{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden;height:38px}
+    .view-btn{border:0;background:transparent;color:var(--text-2);width:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s}
+    .view-btn+.view-btn{border-left:1px solid var(--border)}
+    .view-btn:hover{background:var(--bg);color:var(--text)}
+    .view-btn.active{background:var(--primary-soft);color:var(--primary)}
 
-    /* Container */
-    .container{max-width:1100px;margin:0 auto;padding:1.2rem 1.25rem 3rem;flex:1}
-
-    /* Category section */
-    .category-section{margin-bottom:2.5rem}
-    .category-title{font-size:1.1rem;font-weight:700;color:var(--text);margin:0 0 1rem;padding-bottom:.5rem;border-bottom:2px solid var(--primary);display:flex;align-items:center;gap:.5rem}
-    .cat-count{background:var(--primary-light);color:var(--primary);font-size:.75rem;font-weight:600;padding:.15rem .5rem;border-radius:50px}
-
-    /* Grid */
-    .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.1rem}
-
-    /* Card */
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);text-decoration:none;color:var(--text);display:flex;flex-direction:column;transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);overflow:hidden}
-    .card:hover,.card:focus{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--primary);outline:none}
-    .card:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-    .card-header{padding:1.1rem 1.1rem .6rem;display:flex;align-items:center;gap:.65rem}
-    .card-icon{font-size:2rem;user-select:none;line-height:1}
-    .card-title{font-weight:700;font-size:.97rem;color:var(--text);line-height:1.3}
-    .card-body{padding:.1rem 1.1rem 1.1rem;flex:1;display:flex;flex-direction:column;gap:.5rem}
-    .card-desc{font-size:.83rem;color:var(--text-2);line-height:1.4;flex:1}
-    mark{background:#fef08a;color:#713f12;border-radius:2px;padding:0 1px}
-    [data-theme=dark] mark{background:#854d0e;color:#fef08a}
-    .card-meta{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
-    .card-cat{background:var(--primary-light);color:var(--primary);padding:.18rem .55rem;border-radius:50px;font-weight:600;font-size:.73rem;white-space:nowrap}
-    .card-date{font-size:.72rem;color:var(--text-2)}
-    .score-bar{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--accent));opacity:.7;margin-top:.3rem;transition:width .3s}
-
-    /* SHA-512 fingerprint badge */
-    .card-fingerprint{
-      display:flex;align-items:center;gap:.3rem;
-      font-size:.68rem;color:var(--text-2);
-      font-family:'Courier New',monospace;
-      background:var(--surface-2);border:1px solid var(--border);
-      border-radius:6px;padding:.15rem .45rem;
-      cursor:pointer;transition:background var(--transition),color var(--transition);
-      user-select:none;
-    }
-    .card-fingerprint:hover{background:var(--primary-light);color:var(--primary)}
-    .card-fingerprint .fp-icon{font-size:.75rem;flex-shrink:0}
-    .card-size{font-size:.69rem;color:var(--text-2);font-weight:500}
-
-    /* Pill tabs for categories */
-    .pill-tabs{max-width:1100px;margin:.6rem auto .1rem;padding:0 1.25rem;
-      display:flex;gap:.4rem;flex-wrap:wrap;overflow-x:auto}
-    .pill{background:var(--surface);border:1.5px solid var(--border);color:var(--text-2);
-      padding:.3rem .8rem;border-radius:50px;font-size:.78rem;font-weight:600;
-      cursor:pointer;transition:all var(--transition);white-space:nowrap;flex-shrink:0}
-    .pill:hover{border-color:var(--primary);color:var(--primary)}
+    /* Category pills */
+    .pill-tabs{display:flex;gap:.35rem;flex-wrap:wrap}
+    .pill{background:var(--surface);border:1px solid var(--border);color:var(--text-2);padding:.28rem .7rem;border-radius:999px;font-size:.76rem;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:var(--font)}
+    .pill:hover{border-color:#8c959f;color:var(--text)}
     .pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
 
-    /* Hover glow per card */
-    .card:hover{box-shadow:0 8px 32px rgba(79,70,229,.18),var(--shadow-lg)}
+    /* Stats bar */
+    .stats-bar{display:flex;align-items:center;justify-content:space-between;font-size:.78rem;color:var(--text-2);gap:.5rem;flex-wrap:wrap;padding-top:.1rem}
+    .bm25-badge{font-family:var(--mono);background:var(--surface);border:1px solid var(--border);color:var(--text-2);font-weight:500;padding:.14rem .5rem;border-radius:4px;font-size:.7rem}
+
+    /* Main container */
+    .container{max-width:1160px;width:100%;margin:0 auto;padding:1.1rem 1.25rem 3rem;flex:1}
+
+    /* Category section */
+    .category-section{margin-bottom:2rem}
+    .category-title{font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin:0 0 .75rem;padding-bottom:.45rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem}
+    .cat-count{font-family:var(--mono);background:var(--surface);border:1px solid var(--border);color:var(--text-2);font-size:.69rem;font-weight:500;padding:.08rem .42rem;border-radius:999px}
+
+    /* Grid view */
+    .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(276px,1fr));gap:.85rem}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);text-decoration:none;color:var(--text);display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s,transform .15s;overflow:hidden;box-shadow:var(--shadow-xs)}
+    .card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow-sm)}
+    .card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+    .card-header{padding:.95rem 1rem .45rem;display:flex;align-items:flex-start;gap:.7rem}
+    .card-icon{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .card-title{font-weight:600;font-size:.92rem;color:var(--text);line-height:1.3;padding-top:.1rem}
+    .card-body{padding:0 1rem .95rem;flex:1;display:flex;flex-direction:column;gap:.55rem}
+    .card-desc{font-size:.81rem;color:var(--text-2);line-height:1.45;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    mark{background:#fff8c5;color:#1f2328;border-radius:2px;padding:0 2px}
+    .score-bar{height:2px;border-radius:1px;background:var(--primary);opacity:.7;transition:width .25s}
+    .card-meta{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;padding-top:.45rem;border-top:1px solid var(--border-soft)}
+    .card-cat{background:var(--bg);border:1px solid var(--border-soft);color:var(--text-2);padding:.12rem .48rem;border-radius:4px;font-weight:500;font-size:.7rem;white-space:nowrap}
+    .card-info{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.68rem;color:var(--text-3)}
+
+    /* SHA-512 fingerprint */
+    .card-fingerprint{display:inline-flex;align-items:center;gap:.35rem;font-size:.66rem;color:var(--text-3);font-family:var(--mono);background:var(--surface-2);border:1px solid var(--border-soft);border-radius:4px;padding:.18rem .42rem;cursor:pointer;transition:border-color .15s,color .15s,background .15s;align-self:flex-start}
+    .card-fingerprint:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+    .card-fingerprint.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+    .card-fingerprint svg{width:11px;height:11px;flex-shrink:0}
+
+    /* List view (Doxygen-style index) */
+    body.view-list .cards-grid{display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
+    body.view-list .card{flex-direction:row;align-items:center;border:0;border-bottom:1px solid var(--border-soft);border-radius:0;box-shadow:none;padding:.55rem .9rem;gap:.75rem}
+    body.view-list .card:last-child{border-bottom:0}
+    body.view-list .card:hover{transform:none;background:var(--surface-2);box-shadow:none}
+    body.view-list .card-header{padding:0;min-width:240px;max-width:300px;align-items:center}
+    body.view-list .card-icon{width:28px;height:28px}
+    body.view-list .card-title{font-size:.86rem;padding-top:0}
+    body.view-list .card-body{padding:0;flex-direction:row;align-items:center;gap:1rem;min-width:0}
+    body.view-list .card-desc{-webkit-line-clamp:1;font-size:.79rem;min-width:0}
+    body.view-list .card-meta{border-top:0;padding-top:0;flex-shrink:0;gap:.6rem}
+    body.view-list .card-fingerprint{display:none}
+    body.view-list .score-bar{display:none}
 
     /* No results */
-    .no-results{text-align:center;padding:4rem 1rem;color:var(--text-2)}
-    .no-results svg{margin-bottom:1rem;opacity:.35}
+    .no-results{text-align:center;padding:4rem 1rem;color:var(--text-2);background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-md)}
+    .no-results svg{margin-bottom:.75rem;color:var(--text-3)}
 
     /* Back to top */
-    #btt{position:fixed;bottom:1.75rem;right:1.75rem;width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;border:none;cursor:pointer;font-size:1.3rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md);opacity:0;visibility:hidden;transition:all var(--transition)}
+    #btt{position:fixed;bottom:1.5rem;right:1.5rem;width:38px;height:38px;border-radius:var(--radius-sm);background:var(--surface);color:var(--text);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);opacity:0;visibility:hidden;transition:all .15s}
     #btt.show{opacity:1;visibility:visible}
-    #btt:hover{background:var(--primary-dark);transform:translateY(-3px)}
+    #btt:hover{border-color:var(--primary);color:var(--primary)}
 
     /* Footer */
-    footer{background:var(--surface);border-top:1px solid var(--border);text-align:center;padding:1.25rem;font-size:.82rem;color:var(--text-2)}
-    footer a{color:var(--primary);text-decoration:none}
-
-    /* SR-only */
-    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    footer{background:var(--surface);border-top:1px solid var(--border);text-align:center;padding:1rem 1.25rem;font-size:.78rem;color:var(--text-3)}
+    footer a{color:var(--primary);text-decoration:none;font-weight:500}
+    footer a:hover{text-decoration:underline}
 
     @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
-    @media(max-width:640px){
-      header{padding:1.75rem 1rem 2.8rem}
-      .controls{flex-direction:column}
-      .header-controls{top:.75rem;right:.75rem}
+    @media(max-width:720px){
+      .header-inner{align-items:flex-start}
+      .stat-item{align-items:flex-start}
+      .stat-sep{display:none}
+      body.view-list .card{flex-direction:column;align-items:flex-start;gap:.35rem}
+      body.view-list .card-header{max-width:none;min-width:0}
+      body.view-list .card-body{flex-direction:column;align-items:flex-start;gap:.35rem;width:100%}
     }
   </style>
 </head>
 <body>
 <header>
-  <div class="header-controls">
-    <button class="icon-btn" id="darkToggle" aria-pressed="false" aria-label="Alternar modo escuro">🌙</button>
-  </div>
-  <h1>🚀 Simple Utility App Suite</h1>
-  <p class="subtitle">Vitrine tecnológica de Rafael Passos Domingues</p>
-  <div class="hero-stats" id="heroStats" style="display:flex;gap:1.8rem;justify-content:center;margin-top:1.1rem;flex-wrap:wrap">
-    <div style="text-align:center">
-      <div style="font-size:1.8rem;font-weight:800" id="countProjects">—</div>
-      <div style="font-size:.78rem;opacity:.8">projetos</div>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <div>
+        <h1>Simple Utility App Suite</h1>
+        <p class="subtitle">Vitrine técnica de utilitários HTML independentes — Rafael Passos Domingues</p>
+      </div>
     </div>
-    <div style="text-align:center">
-      <div style="font-size:1.8rem;font-weight:800" id="countCategories">—</div>
-      <div style="font-size:.78rem;opacity:.8">categorias</div>
-    </div>
-    <div style="text-align:center">
-      <div style="font-size:1.8rem;font-weight:800" id="buildDate">—</div>
-      <div style="font-size:.78rem;opacity:.8">build</div>
+    <div class="hero-stats" id="heroStats">
+      <div class="stat-item"><strong id="countProjects">—</strong><span>projetos</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong id="countCategories">—</strong><span>categorias</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong id="buildDate">—</strong><span>build</span></div>
     </div>
   </div>
 </header>
 
-<div class="controls">
-  <div class="search-wrap" role="search">
-    <span class="search-icon" aria-hidden="true">🔍</span>
-    <input type="search" id="searchInput" placeholder="Buscar projetos… (Okapi BM25)" aria-label="Buscar projetos">
-    <button class="clear-btn" id="clearSearch" aria-label="Limpar busca">✕</button>
+<div class="toolbar">
+  <div class="controls">
+    <div class="search-wrap" role="search">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input type="search" id="searchInput" placeholder="Buscar projetos por título, descrição ou categoria…" aria-label="Buscar projetos">
+      <kbd class="search-kbd">/</kbd>
+      <button class="clear-btn" id="clearSearch" aria-label="Limpar busca">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <select id="sortSelect" aria-label="Ordenar por">
+      <option value="relevance">Relevância (BM25)</option>
+      <option value="date">Mais recentes</option>
+      <option value="name">Nome (A–Z)</option>
+      <option value="size">Tamanho</option>
+    </select>
+    <div class="view-toggle" role="group" aria-label="Modo de visualização">
+      <button class="view-btn active" id="viewGrid" title="Grade" aria-label="Visualizar em grade">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </button>
+      <button class="view-btn" id="viewList" title="Lista" aria-label="Visualizar em lista">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
   </div>
-  <select id="sortSelect" aria-label="Ordenar por">
-    <option value="relevance">Relevância BM25</option>
-    <option value="date">Data de modificação</option>
-    <option value="name">Nome A→Z</option>
-    <option value="size">Tamanho</option>
-  </select>
-</div>
-
-<div class="pill-tabs" id="pillTabs" role="tablist" aria-label="Filtrar por categoria">
-  <button class="pill active" data-cat="" role="tab" aria-selected="true">Todos</button>
-</div>
-
-<div class="stats-bar" id="statsBar" aria-live="polite">
-  <span id="statsText"></span>
-  <span class="bm25-badge">Okapi BM25</span>
+  <div class="pill-tabs" id="pillTabs" role="tablist" aria-label="Filtrar por categoria">
+    <button class="pill active" data-cat="" role="tab" aria-selected="true">Todos</button>
+  </div>
+  <div class="stats-bar" id="statsBar" aria-live="polite">
+    <span id="statsText"></span>
+    <span class="bm25-badge">Okapi BM25</span>
+  </div>
 </div>
 
 <main class="container" id="projectsContainer" aria-label="Projetos"></main>
 
-<button id="btt" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
+<button id="btt" aria-label="Voltar ao topo" title="Voltar ao topo">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
 
 <footer>
-  <p>© 2026 <a href="https://github.com/passosdomingues" target="_blank" rel="noopener">Rafael Passos Domingues</a> — Simple Utility App Suite</p>
+  <p>2026 <a href="https://github.com/passosdomingues" target="_blank" rel="noopener noreferrer">Rafael Passos Domingues</a> · Simple Utility App Suite</p>
 </footer>
 
 <script>
 """)
-            # Injetar BASE_URL e array projects formatado
+            # Injetar BASE_URL, ICONS_SVG e array projects
             f.write(f"  const BASE_URL = '{BASE_URL}';\n")
+            f.write("  const ICONS = ")
+            json.dump(ICONS_SVG, f, ensure_ascii=False)
+            f.write(";\n")
             f.write("  const projects = ")
             json.dump(projects_js_list, f, ensure_ascii=False, indent=2)
             f.write(";\n\n")
 
-            # Javascript BM25 + UI
-            f.write(r"""  /* ── BM25 ENGINE ─────────────────────────────────────────── */
+            # Javascript BM25 + UI (somente modo claro, zero emojis)
+            f.write(r"""  const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  /* ── BM25 ENGINE ─────────────────────────────────────────── */
   const BM25 = (() => {
     const K1 = 1.5, B = 0.75;
     const SW = new Set("de a o que e do da em um para com uma os no se na por mais as dos como mas foi ao ele das tem à seu sua ou ser quando muito há nos já também só pelo pela até isso ela entre era depois sem mesmo aos ter seus quem nas me esse eles estão você tinha foram essa num nem suas meu às minha têm numa pelos pelas este del te lo".split(" "));
@@ -692,7 +759,7 @@ def build_site(repo_path):
     const tfs = [], lens = [];
     const df = {};
 
-    projects.forEach((p, i) => {
+    projects.forEach(p => {
       const tokens = tok([p.title, p.description, p.category].join(" "));
       lens.push(tokens.length);
       const freq = {};
@@ -700,7 +767,7 @@ def build_site(repo_path):
       tfs.push(freq);
       Object.keys(freq).forEach(w => { df[w] = (df[w]||0)+1; });
     });
-    const avgdl = lens.reduce((a,b)=>a+b,0) / N;
+    const avgdl = N ? lens.reduce((a,b)=>a+b,0) / N : 1;
 
     function score(qTokens, i) {
       let s = 0;
@@ -765,20 +832,19 @@ def build_site(repo_path):
   const container = document.getElementById("projectsContainer");
   const statsText = document.getElementById("statsText");
   const btt = document.getElementById("btt");
-  const darkToggle = document.getElementById("darkToggle");
+  const viewGridBtn = document.getElementById("viewGrid");
+  const viewListBtn = document.getElementById("viewList");
 
-  function applyTheme() {
-    const dark = localStorage.getItem("agDark") === "1";
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    darkToggle.textContent = dark ? "☀️" : "🌙";
-    darkToggle.setAttribute("aria-pressed", String(dark));
-    darkToggle.setAttribute("aria-label", dark ? "Alternar para modo claro" : "Alternar para modo escuro");
+  function setView(mode) {
+    const list = mode === "list";
+    document.body.classList.toggle("view-list", list);
+    viewGridBtn.classList.toggle("active", !list);
+    viewListBtn.classList.toggle("active", list);
+    try { localStorage.setItem("suasView", mode); } catch (_) {}
   }
-  applyTheme();
-  darkToggle.addEventListener("click", () => {
-    localStorage.setItem("agDark", document.documentElement.getAttribute("data-theme")==="dark" ? "0" : "1");
-    applyTheme();
-  });
+  try { setView(localStorage.getItem("suasView") === "list" ? "list" : "grid"); } catch (_) {}
+  viewGridBtn.addEventListener("click", () => setView("grid"));
+  viewListBtn.addEventListener("click", () => setView("list"));
 
   /* Hero stats */
   document.getElementById("countProjects").textContent = projects.length;
@@ -795,20 +861,20 @@ def build_site(repo_path):
 
     let filtered = activeCat ? results.filter(r=>r.category===activeCat) : results;
 
-    if (sort === "date")  filtered = [...filtered].sort((a,b) => b.mtime - a.mtime);
+    if (sort === "date") filtered = [...filtered].sort((a,b) => b.mtime - a.mtime);
     else if (sort === "name") filtered = [...filtered].sort((a,b) => a.title.localeCompare(b.title));
     else if (sort === "size") filtered = [...filtered].sort((a,b) => {
       const parseSize = s => { if(!s) return 0; const n=parseInt(s); return s.includes("MB")?n*1e6:s.includes("KB")?n*1e3:n; };
       return parseSize(b.size) - parseSize(a.size);
     });
 
-    statsText.textContent = `${filtered.length} de ${projects.length} projetos • ${allCats.length} categorias${query ? ` • busca: "${query}"` : ""}`;
+    statsText.textContent = `${filtered.length} de ${projects.length} projetos · ${allCats.length} categorias${query ? ` · busca: "${query}"` : ""}`;
 
     if (!filtered.length) {
       container.innerHTML = `<div class="no-results">
-        <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <svg width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <p>Nenhum projeto encontrado para <strong>"${query}"</strong>.</p>
-        <p style="font-size:.85rem;margin-top:.5rem">Tente outros termos ou limpe a busca.</p>
+        <p style="font-size:.82rem;margin-top:.35rem">Tente outros termos ou limpe a busca.</p>
       </div>`;
       return;
     }
@@ -837,14 +903,15 @@ def build_site(repo_path):
         a.setAttribute("data-id", proj.id);
 
         const hlTitle = hl(proj.title, qTokens);
-        const hlDesc  = hl(proj.description, qTokens);
+        const hlDesc = hl(proj.description, qTokens);
         const scoreWidth = query && proj.score > 0 ? Math.round((proj.score/maxS)*100) : 0;
         const sha = proj.sha512Short || "";
         const size = proj.size || "";
+        const svg = ICONS[proj.icon] || ICONS.app;
 
         a.innerHTML = `
           <div class="card-header">
-            <div class="card-icon" aria-hidden="true">${proj.icon}</div>
+            <div class="card-icon" aria-hidden="true">${svg}</div>
             <div class="card-title">${hlTitle}</div>
           </div>
           <div class="card-body">
@@ -852,10 +919,9 @@ def build_site(repo_path):
             ${scoreWidth > 0 ? `<div class="score-bar" style="width:${scoreWidth}%" title="Relevância BM25: ${proj.score.toFixed(2)}"></div>` : ""}
             <div class="card-meta">
               <span class="card-cat">${proj.category}</span>
-              <span class="card-size">${size}</span>
-              <span class="card-date">${proj.lastModified}</span>
+              <span class="card-info"><span>${size}</span><span>${proj.lastModified}</span></span>
             </div>
-            ${sha ? `<button class="card-fingerprint" title="SHA-512: ${proj.sha512||sha}\nClique para copiar" onclick="event.preventDefault();navigator.clipboard&&navigator.clipboard.writeText('${proj.sha512||sha}').then(()=>{this.textContent='\\u2714 copiado!';setTimeout(()=>{this.innerHTML='<span class=fp-icon>\\uD83D\\uDD0F</span>${sha}'},1200)})" aria-label="Copiar SHA-512"><span class=fp-icon>\\uD83D\\uDD0F</span>${sha}</button>` : ""}
+            ${sha ? `<button class="card-fingerprint" type="button" title="SHA-512: ${proj.sha512||sha} — clique para copiar" data-hash="${proj.sha512||sha}" data-short="${sha}" aria-label="Copiar SHA-512">${ICON_LOCK}<span>${sha}</span></button>` : ""}
           </div>`;
         grid.appendChild(a);
       });
@@ -864,6 +930,24 @@ def build_site(repo_path):
       container.appendChild(sec);
     });
   }
+
+  container.addEventListener("click", e => {
+    const fp = e.target.closest(".card-fingerprint");
+    if (!fp) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const full = fp.dataset.hash, short = fp.dataset.short;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(full).then(() => {
+        fp.classList.add("copied");
+        fp.innerHTML = `${ICON_CHECK}<span>copiado</span>`;
+        setTimeout(() => {
+          fp.classList.remove("copied");
+          fp.innerHTML = `${ICON_LOCK}<span>${short}</span>`;
+        }, 1200);
+      });
+    }
+  });
 
   let allResults = projects.map((p,i) => ({...p, score:0, idx:i}));
   render(allResults);
@@ -875,20 +959,22 @@ def build_site(repo_path):
       const q = searchInput.value.trim();
       allResults = q.length >= 2 ? BM25.search(q) : projects.map((p,i)=>({...p,score:0,idx:i}));
       render(allResults);
-    }, 180);
+    }, 150);
   });
 
   clearBtn.addEventListener("click", () => { searchInput.value = ""; allResults = projects.map((p,i)=>({...p,score:0,idx:i})); render(allResults); searchInput.focus(); });
   sortSelect.addEventListener("change", () => render(allResults));
-  statsText.textContent = `${projects.length} de ${projects.length} projetos \u2022 ${allCats.length} categorias`;
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== searchInput && !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) {
+      e.preventDefault(); searchInput.focus();
+    } else if (e.key === "Escape" && document.activeElement === searchInput && searchInput.value) {
+      clearBtn.click();
+    }
+  });
 
   window.addEventListener("scroll", () => { btt.classList.toggle("show", window.scrollY > 350); });
   btt.addEventListener("click", () => window.scrollTo({top:0,behavior:"smooth"}));
-
-  if (!localStorage.getItem("agDark")) {
-    localStorage.setItem("agDark", window.matchMedia("(prefers-color-scheme:dark)").matches ? "1" : "0");
-    applyTheme();
-  }
 </script>
 </body>
 </html>
