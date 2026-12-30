@@ -123,6 +123,34 @@ canvas{display:block}
   transition:box-shadow .12s ease;
 }
 #warn.on{animation:wpulse .36s ease-in-out infinite alternate}
+#gloc{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+  opacity:0;
+  background:radial-gradient(circle at center,transparent 28%,rgba(0,0,0,.92) 78%);
+  transition:opacity .12s ease;
+}
+#hud-meta{
+  position:absolute;
+  left:50%;
+  top:calc(50% + 78px);
+  transform:translateX(-50%);
+  display:flex;
+  gap:10px;
+  font:700 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--hud);
+  text-shadow:0 1px 3px rgba(0,0,0,.8);
+}
+#hud-meta span{padding:3px 6px;border-radius:3px;background:rgba(10,24,34,.32)}
+#hud-g.hi{color:#ff6a3d}
+body.air-idle button[data-k=a]{opacity:.42;filter:saturate(.6)}
+body.eject button[data-k=a]{animation:epulse .45s ease-in-out infinite alternate;opacity:1;filter:none}
+@keyframes epulse{
+  from{box-shadow:0 0 0 0 rgba(255,106,61,.4)}
+  to{box-shadow:0 0 18px 4px rgba(255,106,61,.95)}
+}
 @keyframes wpulse{
   from{box-shadow:inset 0 0 55px 6px rgba(255,48,28,.22)}
   to{box-shadow:inset 0 0 95px 14px rgba(255,48,28,.55)}
@@ -284,7 +312,7 @@ body.cock #hud{
 }
 #cut small{color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 body.cine #cut{display:flex}
-body.cine #obj,body.cine #st,body.cine #msg,body.cine #map,body.cine #btns,body.cine #joy,body.cine #top,body.cine #wp,body.cine #warn,body.cine #hud{display:none!important}
+body.cine #obj,body.cine #st,body.cine #msg,body.cine #map,body.cine #btns,body.cine #joy,body.cine #top,body.cine #wp,body.cine #warn,body.cine #gloc,body.cine #hud{display:none!important}
 body.foot button[data-k=f],body.foot button[data-k=c],body.foot button[data-k=b]{opacity:.35;pointer-events:none}
 #pause{
   display:none;
@@ -430,6 +458,7 @@ body.foot button[data-k=f],body.foot button[data-k=c],body.foot button[data-k=b]
 <div id="msg" class="p" hidden></div>
 <div id="wp"><i></i><span id="wp-d"></span></div>
 <div id="warn"></div>
+<div id="gloc"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="btns">
   <button data-k="a">Ação</button>
@@ -442,6 +471,7 @@ body.foot button[data-k=f],body.foot button[data-k=c],body.foot button[data-k=b]
   <i id="hud-horizon"></i>
   <b id="hud-ret"></b>
   <div id="hud-bars"><span id="hud-spd"></span><span id="hud-alt"></span></div>
+  <div id="hud-meta"><span id="hud-g">1.0 G</span><span id="hud-t" style="display:none">02:15</span></div>
 </div>
 <div id="zone"></div>
 <div id="top">
@@ -773,7 +803,7 @@ zone.onpointerup=zone.onpointercancel=()=>{I.x=I.y=0;knob.style.transform='';joy
 
 // Estado da missão
 const P=V();
-let yaw=0,pitch=0,spd=0,hp=100,st=0,tm=0,cd=0,flare=0,lock=0,hits=0,ehp=100,msgT=0,hitFlash=0,run=false,paused=false,walk=0,sx=0,sy=0,met=false,cine=null,cock=false,shake=0,fx=[],shots=[];
+let yaw=0,pitch=0,spd=0,hp=100,st=0,tm=0,cd=0,flare=0,lock=0,hits=0,ehp=100,msgT=0,hitFlash=0,gLoad=1,mTime=135,run=false,paused=false,walk=0,sx=0,sy=0,met=false,cine=null,cock=false,shake=0,fx=[],shots=[];
 const PHASES=['CONVÉS','CATAPULTA','CÂNION','CRATERA','FUGA','EJEÇÃO','COMBATE','RETORNO','MISSÃO CUMPRIDA'];
 const OBJ=[
   'Vá a pé até o caça e aperte Ação',
@@ -790,7 +820,7 @@ const fwd=()=>V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Ma
 
 function set(n){
   met=false;fx.length=0;pool.forEach(q=>q.m.visible=false);
-  chute.visible=false;hitFlash=0;
+  chute.visible=false;hitFlash=0;gLoad=1;if(n<=2)mTime=135;
   buddy.position.set(660,30,-2480);
   st=n;tm=0;hp=100;lock=0;flare=0;cd=n==5?1.8:0;pitch=0;yaw=0;hits=n>3?2:0;ehp=100;
   shots.forEach(s=>S.remove(s.m));shots=[];
@@ -1052,6 +1082,21 @@ function update(dt){
   if(Math.abs(C.fov-fv)>.3){C.fov=fv;C.updateProjectionMatrix()}
 
   document.body.classList.toggle('cock',inside);
+  document.body.classList.toggle('air-idle',st==2||st==3||st==6||st==7||(st==4&&tm<=8));
+  document.body.classList.toggle('eject',st==4&&tm>8);
+  const targetG=air?1+(Math.abs(sx)*4.8+Math.max(0,sy)*5.2)*(spd/100)+(st==4&&tm<3.2?4.5:0):1;
+  gLoad=lerp(gLoad,Math.min(10.2,targetG),Math.min(1,dt*4.5));
+  if(st==2||st==3)mTime=Math.max(0,mTime-dt);
+  const gEl=$('hud-g'),tEl=$('hud-t');
+  gEl.textContent=gLoad.toFixed(1)+' G';
+  gEl.classList.toggle('hi',gLoad>=7);
+  $('gloc').style.opacity=air?Math.min(.78,Math.max(0,(gLoad-6.5)/3.8)).toFixed(2):'0';
+  if(st==2||st==3){
+    tEl.style.display='inline-block';
+    const mm=Math.floor(mTime/60),ss=String(Math.floor(mTime%60)).padStart(2,'0');
+    tEl.textContent=`${String(mm).padStart(2,'0')}:${ss}`;
+    tEl.style.color=mTime<30?'#ff6a3d':'var(--hud)';
+  }else{tEl.style.display='none'}
   $('hud').style.display=air&&st<8?'block':'none';
   $('hud-horizon').style.transform=`translateY(${pitch*170}px) rotate(${sx*38}deg)`;
   $('hud-ret').classList.toggle('lock',aimLock);
