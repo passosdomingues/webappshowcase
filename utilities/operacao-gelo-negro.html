@@ -882,7 +882,7 @@ function fly(dt){
       st=8;spd=0;P.x=T.MathUtils.clamp(P.x,-12,6);P.y=20;P.z=T.MathUtils.clamp(P.z,140,280);yaw=0;pitch=0;
       $('zen-btn').style.display='inline-flex';
       say('Pouso confirmado! Modo Zen desbloqueado.',9);
-      scene(['Torre: Bem-vindos de volta.','Falcão: Voou bem, Brasa.','Não é o avião, é o piloto.','[DESBLOQUEADO] Modo Zen — Operação Céu Aberto.'],V(P.x,22,P.z),26,-2.2);
+      scene(['Torre: Adaga 1 no convés. Bem-vindos de volta.','Falcão (Adaga 2): Voou bem, Brasa.','Adaga 3 e 4 confirmam retorno seguro.','Não é o avião, é o piloto.','[DESBLOQUEADO] Modo Zen — Operação Céu Aberto.'],V(P.x,22,P.z),26,-2.2);
       echo();
     }else{
       P.y=45;say('Rápido demais. Segure Freio!',2,true);
@@ -941,7 +941,7 @@ function update(dt){
     if(st==5){
       if(!met&&P.distanceTo(buddy.position)<9){
         met=true;hp=Math.min(100,hp+45);cd=2.2;
-        scene(['Falcão: Demorou, garoto.','Brasa: O senhor está inteiro?','Falcão: Inteiro o bastante. Está vendo aquele jato velho?','Brasa: Isso ainda voa?','Falcão: Não é o avião, é o piloto.'],buddy.position,13);
+        scene(['Falcão (Adaga 2): Demorou, garoto.','Brasa (Adaga 1): O senhor está inteiro?','Falcão: Inteiro o bastante. Adaga 3 e 4 recuaram.','Brasa: Isso ainda voa?','Falcão: Não é o avião, é o piloto.'],buddy.position,13);
         echo();
       }else if(met){
         const d=P.clone().add(V(3,0,3));d.y=gy(d.x,d.z);buddy.position.lerp(d,Math.min(1,dt*3));
@@ -973,7 +973,7 @@ function update(dt){
     else say(`Rasante #${flybys} na torre!`,2.5);
   }
 
-  if(st==2&&Math.hypot(P.x-CR.x,P.z-CR.z)<500){st=3;say('Cratera à vista!')}
+  if(st==2&&Math.hypot(P.x-CR.x,P.z-CR.z)<500){st=3;say('Adaga 1: Cratera à vista! Adaga 3 em cobertura.')}
   if(st==3&&pressed.f&&cd<0){
     if(Math.hypot(P.x-CR.x,P.z-CR.z)<380){cd=1;shot('bomb',P,fwd().multiplyScalar(spd))}
     else say('Fora de alcance',1);
@@ -1223,6 +1223,15 @@ function beep(f,dur){
   o.type='square';o.frequency.value=f;g.gain.value=.06;
   o.connect(g).connect(AC.destination);o.start();o.stop(t+dur);
 }
+function breath(g){
+  if(!AC||muted||paused)return;
+  const n=AC.createBufferSource(),bp=AC.createBiquadFilter(),gn=AC.createGain(),t=AC.currentTime;
+  n.buffer=nb;n.loop=true;bp.type='bandpass';bp.Q.value=2.4;
+  bp.frequency.setValueAtTime(520,t);bp.frequency.exponentialRampToValueAtTime(980,t+.28);
+  const v=Math.min(.26,.08+(g-6)*.045);
+  gn.gain.setValueAtTime(.001,t);gn.gain.linearRampToValueAtTime(v,t+.09);gn.gain.exponentialRampToValueAtTime(.001,t+.44);
+  n.connect(bp).connect(gn).connect(AC.destination);n.start(t,Math.random()*.4);n.stop(t+.48);
+}
 function sound(dt){
   if(!AC)return;
   const t=AC.currentTime,foot=st==0||st==5,on=st!=8&&!foot,every=p=>Math.floor(tm/p)!=Math.floor((tm-dt)/p);
@@ -1231,6 +1240,8 @@ function sound(dt){
   wg.gain.setTargetAtTime(on&&!muted?spd/900:.02,t,.2);
   if(shots.some(q=>q.type=='sam')&&every(.22))beep(1300,.08);
   else if(lock>0&&every(.4))beep(800,.1);
+  if(on&&gLoad>=6.4&&every(gLoad>8.5?.55:.82))breath(gLoad);
+  if(on&&gLoad>=7.8&&every(.65))beep(2100,.035);
   if(st==5&&every(.11))noise(.09,220,.35);
   if(foot&&I.y&&every(.3))noise(.08,800,.2);
 }
@@ -1317,7 +1328,7 @@ $('go').onclick=()=>{
   intro.classList.add('hide');
   setTimeout(()=>intro.style.display='none',360);
   run=true;update(.001);
-  scene(['Porta-aviões. 05h40.','Alvo: um poço de ventilação sob o gelo.','Falcão: Lembre-se, Brasa...','Não é o avião, é o piloto.'],F18.position,26,-.7);
+  scene(['Porta-aviões. 05h40. Esquadrão Adaga pronto.','Adaga 1 e 2 abrem a tampa. Adaga 3 e 4 acertam o poço.','Falcão (Adaga 2): Lembre-se, Brasa...','Não é o avião, é o piloto.'],F18.position,26,-.7);
   echo();
 };
 
