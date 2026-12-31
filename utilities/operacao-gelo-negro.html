@@ -478,6 +478,7 @@ body.foot button[data-k=f],body.foot button[data-k=c],body.foot button[data-k=b]
   <button id="vis">3ª p.</button>
   <button id="mus">Som</button>
   <button id="pau">Pausa</button>
+  <button id="zen-btn" style="display:none;background:rgba(16,32,43,.84);color:#7effb2;border-color:rgba(126,255,178,.45)">Zen</button>
 </div>
 <div id="cut"><p id="sub"></p><small>Toque ou Enter para pular</small></div>
 <div id="pause">
@@ -485,6 +486,8 @@ body.foot button[data-k=f],body.foot button[data-k=c],body.foot button[data-k=b]
     <h2>PAUSADO</h2>
     <p style="font-size:12px;color:#3d5668">Missão em espera. Retome ou reinicie o ponto atual.</p>
     <button id="resume-btn" style="background:var(--hot);color:#fff">Retomar</button>
+    <button id="zen-pause-btn" style="background:#10202b;color:#7effb2">Modo Zen (Céu Aberto)</button>
+    <button id="plane-btn" style="display:none">Trocar Caça (F-18 / F-14 / Furtivo)</button>
     <button id="restart-btn">Reiniciar ponto</button>
     <button id="reset-btn">Recomeçar missão</button>
   </div>
@@ -803,8 +806,9 @@ zone.onpointerup=zone.onpointercancel=()=>{I.x=I.y=0;knob.style.transform='';joy
 
 // Estado da missão
 const P=V();
-let yaw=0,pitch=0,spd=0,hp=100,st=0,tm=0,cd=0,flare=0,lock=0,hits=0,ehp=100,msgT=0,hitFlash=0,gLoad=1,mTime=135,run=false,paused=false,walk=0,sx=0,sy=0,met=false,cine=null,cock=false,shake=0,fx=[],shots=[];
-const PHASES=['CONVÉS','CATAPULTA','CÂNION','CRATERA','FUGA','EJEÇÃO','COMBATE','RETORNO','MISSÃO CUMPRIDA'];
+let yaw=0,pitch=0,spd=0,hp=100,st=0,tm=0,cd=0,flare=0,lock=0,hits=0,ehp=100,msgT=0,hitFlash=0,gLoad=1,mTime=135,zen=false,zenPlane=0,flybys=0,lastFlyby=-10,run=false,paused=false,walk=0,sx=0,sy=0,met=false,cine=null,cock=false,shake=0,fx=[],shots=[];
+const ZEN_NAMES=['F/A-18 Super Hornet','F-14 Tomcat','Caça de 5ª Geração'];
+const PHASES=['CONVÉS','CATAPULTA','CÂNION','CRATERA','FUGA','EJEÇÃO','COMBATE','RETORNO','MISSÃO CUMPRIDA','MODO ZEN'];
 const OBJ=[
   'Vá a pé até o caça e aperte Ação',
   'Aperte Ação para disparar a catapulta',
@@ -876,8 +880,9 @@ function fly(dt){
   if(st==7&&deck(P.x,P.z)&&P.y<36){
     if(spd<85){
       st=8;spd=0;P.x=T.MathUtils.clamp(P.x,-12,6);P.y=20;P.z=T.MathUtils.clamp(P.z,140,280);yaw=0;pitch=0;
-      say('Pouso confirmado.',9);
-      scene(['Torre: Bem-vindos de volta.','Falcão: Voou bem, Brasa.','Não é o avião, é o piloto.'],V(P.x,22,P.z),26,-2.2);
+      $('zen-btn').style.display='inline-flex';
+      say('Pouso confirmado! Modo Zen desbloqueado.',9);
+      scene(['Torre: Bem-vindos de volta.','Falcão: Voou bem, Brasa.','Não é o avião, é o piloto.','[DESBLOQUEADO] Modo Zen — Operação Céu Aberto.'],V(P.x,22,P.z),26,-2.2);
       echo();
     }else{
       P.y=45;say('Rápido demais. Segure Freio!',2,true);
@@ -910,9 +915,10 @@ function updateWaypoint(goal){
 
 function update(dt){
   tm+=dt;cd-=dt;flare-=dt;hitFlash=Math.max(0,hitFlash-dt);
-  const act=pressed.a,plane=st>5?F14:F18,k=Math.min(1,dt*10),dz=v=>Math.abs(v)<.15?0:v*Math.abs(v);
+  const act=pressed.a,plane=st==9?[F18,F14,foe][zenPlane]:st>5?F14:F18,k=Math.min(1,dt*10),dz=v=>Math.abs(v)<.15?0:v*Math.abs(v);
   sx=lerp(sx,dz(I.x),k);sy=lerp(sy,dz(I.y),k);
   if(st==8&&act){msgT=0;set(0);return}
+  if(st==9&&pressed.a&&tm>1.5){zenPlane=(zenPlane+1)%3;say('Hangar: '+ZEN_NAMES[zenPlane],2.2)}
   if(st!=0&&st!=5&&pressed.c&&flare<=0){
     flare=2;noise(.7,3000,.25);
     for(let i=0;i<12;i++)fx.push({p:P.clone(),v:rnd(45).add(V(0,-12,0)),t:1.5});
@@ -957,8 +963,14 @@ function update(dt){
       puff(P.clone().add(V(0,-1.5,5)),V(0,2,18),0xffffff,3.8,.7,0,3,.5);
       if(P.z<45){st=2;pitch=.22;tm=0}
     }
-  }else if(st<8){
+  }else if(st<8||st==9){
     fly(dt);
+  }
+  if(st==9&&tm-lastFlyby>8&&Math.hypot(P.x-23,P.z-218)<52&&P.y<68){
+    lastFlyby=tm;flybys++;shake=.75;
+    if(flybys===1)say('Torre: Negativo, Ghost Rider, o circuito está cheio!',3.5,true);
+    else if(flybys===2)say('Torre: Eu quero a cabeça dele numa bandeja!',3.5,true);
+    else say(`Rasante #${flybys} na torre!`,2.5);
   }
 
   if(st==2&&Math.hypot(P.x-CR.x,P.z-CR.z)<500){st=3;say('Cratera à vista!')}
@@ -1023,7 +1035,7 @@ function update(dt){
     if(f.t<0)fx.splice(i,1);
   }
   for(const q of shots)if(q.type=='sam')puff(q.m.position,rnd(3),0xe8e8e8,3,1.6,0,3,.6);
-  if(st>0&&st<8&&st!=5&&(st>1||spd)){
+  if(st>0&&st!=8&&st!=5&&(st>1||spd)){
     const F=fwd(),rv=V(Math.cos(yaw),0,-Math.sin(yaw));
     for(const k of[-.7,.7]){
       const e=P.clone().addScaledVector(F,-6.5).addScaledVector(rv,k);
@@ -1051,8 +1063,9 @@ function update(dt){
   document.body.classList.toggle('foot',foot);
   man.visible=foot;chute.visible=st==5&&P.y>gy(P.x,P.z)+.8;
   man.position.copy(P);man.rotation.y=yaw;chute.position.copy(P);
-  F18.visible=st<5;F14.visible=st>=5;
-  if(air){plane.position.copy(P);plane.rotation.set(pitch,yaw,st>1&&st<8?-I.x*1.1:0)}
+  F18.visible=st==9?zenPlane==0:st<5;
+  F14.visible=st==9?zenPlane==1:st>=5;
+  if(air){plane.position.copy(P);plane.rotation.set(pitch,yaw,(st>1&&st<8)||st==9?-I.x*1.1:0)}
   F14.wings.forEach((w,i)=>w.rotation.y=(i?-1:1)*(spd>120?.6:0));
   mates.forEach((m,i)=>{
     m.visible=st==2||st==3;
@@ -1061,7 +1074,7 @@ function update(dt){
     m.position.lerp(o.add(P),Math.min(1,dt*6));
     m.rotation.copy(F18.rotation);
   });
-  foe.visible=st==6;heli.visible=st==5;
+  foe.visible=st==6||(st==9&&zenPlane==2);heli.visible=st==5;
   heli.position.set(P.x+Math.sin(tm*.4)*60,gy(P.x,P.z)+35,P.z+Math.cos(tm*.4)*60);
   heli.lookAt(P.x,heli.position.y,P.z);heli.rotateY(Math.PI);rotor.rotation.y+=dt*25;
 
@@ -1097,7 +1110,7 @@ function update(dt){
     tEl.textContent=`${String(mm).padStart(2,'0')}:${ss}`;
     tEl.style.color=mTime<30?'#ff6a3d':'var(--hud)';
   }else{tEl.style.display='none'}
-  $('hud').style.display=air&&st<8?'block':'none';
+  $('hud').style.display=air&&st!=8?'block':'none';
   $('hud-horizon').style.transform=`translateY(${pitch*170}px) rotate(${sx*38}deg)`;
   $('hud-ret').classList.toggle('lock',aimLock);
   if(air){
@@ -1114,9 +1127,15 @@ function update(dt){
   sound(dt);
   if((msgT-=dt)<0)$('msg').hidden=true;
   $('phase').textContent=PHASES[st]||'MISSÃO';
-  $('step-num').textContent=st>=8?'FIM':`${st+1} / 8`;
-  $('prog-fill').style.width=`${Math.min(100,(st/8)*100)}%`;
-  $('obj-text').textContent=st==8?'Missão cumprida. Aperte Ação para jogar de novo':st==5&&!met?'Ejetado. Encontre o Falcão na neve':OBJ[st];
+  if(st==8||st==9){
+    $('step-num').textContent=st==9?'LIVRE':'FIM';
+    $('prog-fill').style.width='100%';
+    $('obj-text').textContent=st==9?`Voo livre (${ZEN_NAMES[zenPlane]}). Ação troca aeronave · Rasante na torre!`:'Missão cumprida. Aperte Ação para jogar de novo';
+  }else{
+    $('step-num').textContent=`${st+1} / 8`;
+    $('prog-fill').style.width=`${Math.min(100,(st/8)*100)}%`;
+    $('obj-text').textContent=st==5&&!met?'Ejetado. Encontre o Falcão na neve':OBJ[st];
+  }
 
   const hpPct=Math.max(0,Math.min(100,hp|0));
   $('hp-txt').textContent=hpPct;
@@ -1206,7 +1225,7 @@ function beep(f,dur){
 }
 function sound(dt){
   if(!AC)return;
-  const t=AC.currentTime,foot=st==0||st==5,on=st<8&&!foot,every=p=>Math.floor(tm/p)!=Math.floor((tm-dt)/p);
+  const t=AC.currentTime,foot=st==0||st==5,on=st!=8&&!foot,every=p=>Math.floor(tm/p)!=Math.floor((tm-dt)/p);
   osc.frequency.setTargetAtTime(45+spd*.8,t,.1);
   og.gain.setTargetAtTime(on&&!muted?(K.t?.2:.12):.015,t,.2);
   wg.gain.setTargetAtTime(on&&!muted?spd/900:.02,t,.2);
@@ -1270,13 +1289,26 @@ function togglePause(){
   $('pau').textContent=paused?'Voltar':'Pausa';
   if(AC)paused||muted?AC.suspend():AC.resume();
 }
+function enterZen(){
+  zen=true;set(9);P.set(0,120,120);spd=105;yaw=0;pitch=0;hp=100;
+  $('zen-btn').style.display='inline-flex';
+  $('plane-btn').style.display='block';
+  say('MODO ZEN — Operação Céu Aberto. Ação troca de caça.',4.5);
+}
+function toggleZenPlane(){
+  zenPlane=(zenPlane+1)%3;
+  say('Aeronave: '+ZEN_NAMES[zenPlane],2.2);
+}
 $('cut').onclick=endCine;
 $('vis').onclick=e=>{toggleView();e.currentTarget.blur()};
 $('mus').onclick=e=>{toggleMute();e.currentTarget.blur()};
 $('pau').onclick=e=>{if(run&&!cine)togglePause();e.currentTarget.blur()};
+$('zen-btn').onclick=e=>{if(run&&!cine){zen?toggleZenPlane():enterZen()}e.currentTarget.blur()};
+$('zen-pause-btn').onclick=()=>{togglePause();enterZen()};
+$('plane-btn').onclick=()=>{toggleZenPlane()};
 $('resume-btn').onclick=togglePause;
 $('restart-btn').onclick=()=>{togglePause();set(st);say('Ponto reiniciado.',1.5)};
-$('reset-btn').onclick=()=>{togglePause();set(0);say('Missão reiniciada.',1.5)};
+$('reset-btn').onclick=()=>{togglePause();zen=false;$('zen-btn').style.display='none';$('plane-btn').style.display='none';set(0);say('Missão reiniciada.',1.5)};
 
 set(0);let last=0;
 $('go').onclick=()=>{
